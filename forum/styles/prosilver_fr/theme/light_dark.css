@@ -819,9 +819,3 @@ li.notification-disapproved strong, li.notification-reported strong {
 .prosilver_fr .collapse-btn:hover .fa-minus-square:before, .prosilver_fr .collapse-btn:hover .fa-plus-square:before {
 	color: var(--color01);
 }
-
-/* Bandeau du formulaire contactadmin (extension rmcgirr83) : couleurs fixes de l extension surchargees pour le mode sombre */
-html .contactpanel {
-	background-color: var(--color03);
-	color: var(--color13);
-}
