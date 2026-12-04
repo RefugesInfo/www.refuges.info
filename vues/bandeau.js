@@ -67,8 +67,9 @@ function masqueBandeauInfo() {
  - un clic sur une langue du sélecteur mémorise le choix (cookie "langue", 1 an)
  - choix = autre langue que celle de la page : bascule vers la même page dans cette langue (jamais vers le français :
    le français est la langue de repli, on ne renvoie pas un visiteur arrivé sur une page anglaise vers le français)
- - pas de choix, page en français et navigateur dans une autre langue gérée (avant le français) : bascule automatique
-   avec le message "Switched to ... / Back to French" ; sur une page non française : proposition discrète */
+ - pas de choix et navigateur dans une autre langue gérée (avant le français) : proposition discrète, jamais de bascule
+   automatique : Googlebot exécute le JavaScript sans cookie et en anglais, il prendrait nos pages françaises
+   pour des redirections vers les pages anglaises */
 (function () {
   const alternates = {};
   document.querySelectorAll('link[rel=alternate][hreflang]').forEach(function (l) {
@@ -94,28 +95,9 @@ function masqueBandeauInfo() {
     a.addEventListener('click', function () { memoriser(a.hreflang); });
   });
 
-  if (langues.length < 2) {
-    // Page sans <link rel=alternate> (erreur, forum : la langue se choisit côté serveur avec le cookie). Le sélecteur
-    // liste quand même les langues : sans choix, page en français et navigateur dans une autre langue gérée, on mémorise
-    // la langue et on recharge la page (si les cookies sont refusés, pas de rechargement : pas de boucle)
-    const gerees = [];
-    document.querySelectorAll('.menu-langue a[hreflang]').forEach(function (a) { gerees.push(a.hreflang); });
-    const courante = document.querySelector('.menu-langue a[aria-current]');
-    if (lireChoix() || !courante || courante.hreflang != 'fr')
-      return;
-    for (const l of (navigator.languages || [navigator.language || ''])) {
-      const code = l.toLowerCase().split('-')[0];
-      if (code == 'fr')
-        return;
-      if (gerees.indexOf(code) >= 0) {
-        memoriser(code);
-        if (lireChoix() == code)
-          location.reload();
-        return;
-      }
-    }
+  // Page sans <link rel=alternate> (erreur, forum) : rien à proposer, la langue se choisit avec le sélecteur
+  if (langues.length < 2)
     return;
-  }
 
   const choix = lireChoix();
 
@@ -157,15 +139,6 @@ function masqueBandeauInfo() {
   }
   if (!suggeree || suggeree == languePage || suggeree == 'fr')
     return;
-  // Page en français et navigateur dans une autre langue gérée : bascule automatique. On mémorise la langue (cookie)
-  // pour que le forum, géré côté serveur, la suive aussi ; "Back to French" mémorise le français, et le message
-  // de 2 bis prévient et permet de revenir
-  if (languePage == 'fr' && alternates[suggeree]) {
-    memoriser(suggeree);
-    try { sessionStorage.setItem('langue_bascule', languePage); } catch (e) { }
-    location.replace(alternates[suggeree]);
-    return;
-  }
   const proposition = bloc.querySelector('.suggestion-proposition[data-langue="' + suggeree + '"]');
   if (!proposition)
     return;
