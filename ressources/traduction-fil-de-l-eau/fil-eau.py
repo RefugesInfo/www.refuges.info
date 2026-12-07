@@ -1,27 +1,31 @@
 #!/usr/bin/python3 -I
-"""Traduction « au fil de l'eau » de refuges.info (prototype, à lancer sur hq par cron : python3 -I fil-eau.py).
+"""Traduction « au fil de l'eau » de refuges.info : tourne sur le serveur refuges (utilisateur traduction), lancé par ecoute.py.
 
-Étapes : détection SQL (hash) -> tampon anti-édition -> plafond -> quota -> claude -p (traduction seule, outils
-Read/Write dans un dossier de travail) -> validation déterministe -> insertion SQL. Le LLM n'a ni shell ni base.
+Étapes : détection SQL (hash) -> tampon anti-édition -> plafond horaire -> quota -> claude -p (traduction seule, outils
+Read/Write limités au dossier de travail) -> validation déterministe -> insertion SQL. Le LLM n'a ni shell ni base.
+Écrit suite.json : dans combien de secondes il faut repasser (null : attendre le prochain signal).
 Options : --dry (détection seule, rien d'écrit), --sans-insertion (traduit et valide, écrit le SQL sans l'exécuter,
 garde le dossier de travail), --max N, --tampon MIN, --seuil POURCENT."""
-import argparse, datetime, fcntl, json, os, re, secrets, shutil, subprocess, sys, tarfile, io, time
+import argparse, datetime, fcntl, json, os, re, secrets, shutil, subprocess, sys, time
 
 RACINE = os.path.dirname(os.path.abspath(__file__))
 LANGUES = ['fr', 'en', 'it', 'es', 'de']
 CHAMPS = ('texte', 'remarques', 'acces', 'proprietaires', 'contenu', 'titre_sujet')
 FORUMS_EXCLUS = '7,11'   # modérateurs, contacts (tout en français)
 FORUM_TITRES_EXCLUS = 4   # titres créés automatiquement depuis les fiches
-CLAUDE = '/home/users/sly/.local/bin/claude'
-QUOTAS = '/home/users/sly/.claude/quotas.sh'
+CLAUDE = os.path.expanduser('~/.local/bin/claude')
+QUOTAS = os.path.join(RACINE, 'quotas.sh')
 MODELE = 'claude-sonnet-5-5'
-SSH = ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', 'refuges']
-PSQL = SSH + ['psql -w -U refuges -d refuges -At -q -v ON_ERROR_STOP=1']
-TRAVAIL = '/home/users/sly/traduction-travail'  # hors ~/.claude : Claude Code y interdit l'écriture
+PSQL = ['psql', '-w', '-h', 'localhost', '-U', 'refuges', '-d', 'refuges', '-At', '-q', '-v', 'ON_ERROR_STOP=1']
+GLOSSAIRES = '/home/sites/refuges/www.refuges.info/ressources/traduction'
+TRAVAIL = os.path.expanduser('~/travail')
 MAX_ECHECS = 3
 MAX_CARACTERES = 40000
 ARRIERE_ALERTE = 50
-os.environ['PATH'] += ':/home/users/sly/.local/bin'
+MAX_PAR_HEURE = 30     # anti-flood : contenus envoyés à claude par heure glissante
+INTERVALLE = 180       # secondes minimum entre deux appels à claude
+REPRISE_QUOTA = 1800   # nouvel essai après une passe sautée pour cause de quota
+os.environ['PATH'] += ':' + os.path.expanduser('~/.local/bin')
 
 SQL_DETECTION = """
 WITH src AS (
@@ -47,13 +51,19 @@ WITH src AS (
 ), cand AS (
  SELECT s.*, md5(s.texte) AS h,
   coalesce((SELECT array_agg(t.langue::text ORDER BY t.langue) FROM traductions t WHERE t.type_objet=s.typ AND t.id_objet=s.id AND t.cle_objet=s.cle AND t.champ=s.champ AND t.hash_source<>md5(s.texte)), '{}'::text[]) AS perimees,
-  EXISTS (SELECT 1 FROM traductions t WHERE t.type_objet=s.typ AND t.id_objet=s.id AND t.cle_objet=s.cle AND t.champ=s.champ) AS a_lignes
+  EXISTS (SELECT 1 FROM traductions t WHERE t.type_objet=s.typ AND t.id_objet=s.id AND t.cle_objet=s.cle AND t.champ=s.champ) AS a_lignes,
+  coalesce((SELECT array_agg(t.langue::text) FROM traductions t WHERE t.type_objet=s.typ AND t.id_objet=s.id AND t.cle_objet=s.cle AND t.champ=s.champ AND t.hash_source=md5(s.texte)), '{}'::text[]) AS a_jour,
+  CASE s.t WHEN 'C' THEN 'commentaires' WHEN 'P' THEN 'points' WHEN 'W' THEN 'pages_wiki' WHEN 'F' THEN 'phpbb3_posts' ELSE 'phpbb3_topics' END
+   || ':' || CASE WHEN s.t='W' THEN s.cle ELSE s.id::text END AS sig
  FROM src s
 )
 SELECT json_agg(r ORDER BY r.d) FROM (
- SELECT q.t, q.id, q.cle, q.champ, q.h, q.texte, q.d, q.langues, count(*) OVER () AS total FROM (
-  SELECT t, id, cle, champ, h, texte, d,
-   CASE WHEN cardinality(perimees)>0 THEN perimees
+ SELECT q.t, q.id, q.cle, q.champ, q.h, q.texte, q.d, q.langues, q.sig, count(*) OVER () AS total FROM (
+  SELECT t, id, cle, champ, h, texte, d, sig,
+   -- contenu signalé par un trigger (texte ajouté ou modifié) : toutes les langues pas à jour, quel que soit son âge
+   CASE WHEN sig IN (SELECT jsonb_array_elements_text(@@SIGNALES@@::jsonb))
+         THEN ARRAY(SELECT l FROM unnest(CASE WHEN t IN ('W','F','T') THEN ARRAY['en','it','es','de'] ELSE ARRAY['fr','en','it','es','de'] END) l WHERE l <> ALL(a_jour))
+        WHEN cardinality(perimees)>0 THEN perimees
         WHEN NOT a_lignes AND d > now() - interval '1 month' THEN CASE WHEN t IN ('W','F','T') THEN ARRAY['en','it','es','de'] ELSE ARRAY['fr','en','it','es','de'] END
         ELSE '{}'::text[] END AS langues
   FROM cand) q
@@ -88,7 +98,8 @@ def sans_lettres(s):
     return not re.search(r'[^\W\d_]', URL.sub('', MAIL.sub('', s)))
 
 
-BALISE = re.compile(r'\[(/?[a-z]+)(?:=[^\]]*)?\]|<(/?[a-zA-Z0-9]+)[^>]*>')
+# seuls les vrais BBCode comptent : « [mcproposition] » ou « [qu'] » sont du texte, traduisible
+BALISE = re.compile(r'\[(/?(?i:quote|url|img|b|i|u|s|c|color|size|code|list|email|attachment|center))(?:=[^\]]*)?\]|<(/?[a-zA-Z0-9]+)[^>]*>')
 
 
 def balises(s):
@@ -107,15 +118,21 @@ def cibles_liens(s):
 TAG_XML = re.compile(r'<[A-Za-z][^>]*>')
 
 
+MAX_CAR_NULL = 200  # au-delà, un NULL vers une autre langue que la source reste suspect (traduction oubliée)
+
+
 def valider(src, cible, langue_src, trad, type_contenu=''):
     """-> (traduction à insérer ou None pour NULL, raison du refus ou None)."""
     sources = langue_src.split('+')
     if trad is None or trad.strip() == 'NULL':
-        if cible in sources or sans_lettres(src):
+        # texte court sans traduction possible (nom propre, sigle, adresse, itinéraire) : NULL accepté
+        if cible in sources or sans_lettres(src) or len(src) <= MAX_CAR_NULL:
             return None, None
         return None, "NULL alors que la source n'est pas en " + cible
     if sources == [cible]:
         return None, None  # déjà dans la langue cible : traduction ignorée
+    if trad.replace('\r\n', '\n').strip() == src.replace('\r\n', '\n').strip():
+        return None, None  # traduction identique à la source : NULL
     if trad.strip() == '':
         return None, 'traduction vide'
     if re.search(r'(?m)^@@', trad):
@@ -198,16 +215,28 @@ def quota(seuil):
     return r.returncode, r.stdout.strip()
 
 
+def suite(secondes):
+    json.dump(secondes, open(os.path.join(RACINE, 'suite.json'), 'w'))
+
+
+def appels_recents():
+    try:
+        h = json.load(open(os.path.join(RACINE, 'appels.json')))
+    except (OSError, ValueError):
+        h = []
+    return [x for x in h if time.time() - x[0] < 3600]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dry', action='store_true')
     ap.add_argument('--sans-insertion', action='store_true')
-    ap.add_argument('--max', type=int, default=10)
+    ap.add_argument('--max', type=int, default=MAX_PAR_HEURE)
     ap.add_argument('--types', default='CPWFT', help='sous-ensemble de C(ommentaires) P(champs de fiche) W(iki) F(messages forum) T(itres de sujets), pour les tests')
-    ap.add_argument('--tampon', type=int, default=30, help='minutes de stabilité du hash avant traduction')
-    ap.add_argument('--seuil', type=int, default=None, help='quota max en %% (défaut 60, 80 le mardi)')
+    ap.add_argument('--tampon', type=int, default=3, help='minutes de stabilité du hash avant traduction')
+    ap.add_argument('--seuil', type=int, default=None, help='quota max en %% (défaut 90)')
     a = ap.parse_args()
-    seuil = a.seuil or (80 if datetime.date.today().weekday() == 1 else 60)
+    seuil = a.seuil or 90  # passe sautée si le quota 5h OU hebdo atteint le seuil
 
     verrou = open(os.path.join(RACINE, 'verrou'), 'w')
     try:
@@ -216,8 +245,17 @@ def main():
         return 0  # une autre passe tourne
 
     debut = time.time()
-    brut = psql(SQL_DETECTION).strip()
+    fichier_signales = os.path.join(RACINE, 'signales.json')  # rempli par ecoute.py
+    try:
+        signales = json.load(open(fichier_signales))
+    except (OSError, ValueError):
+        signales = []
+    balise_sql = '$s%s$' % secrets.token_hex(8)
+    brut = psql(SQL_DETECTION.replace('@@SIGNALES@@', balise_sql + json.dumps(signales) + balise_sql)).strip()
     cands = json.loads(brut) if brut and brut != 'null' else []
+    if not a.dry and (not cands or cands[0]['total'] == len(cands)):  # liste complète : oublier les signaux satisfaits
+        restants = {c['sig'] for c in cands}
+        json.dump([x for x in signales if x in restants], open(fichier_signales, 'w'))
     cands = [c for c in cands if c['t'] in a.types]
     total = cands[0]['total'] if cands else 0
     etat, maintenant = lire_etat(), time.time()
@@ -236,9 +274,15 @@ def main():
         open(fichier_alerte, 'w').close()  # au plus une alerte d'arriéré toutes les 12 h (sinon un mail par heure)
         print('ALERTE refuges-traduction : %d contenus en attente de traduction (> %d), flood possible ?' % (total, ARRIERE_ALERTE), file=sys.stderr)
 
+    historique = appels_recents()
+    reste = max(0, MAX_PAR_HEURE - sum(n for _, n in historique))
+    delai = max(0, INTERVALLE - (maintenant - historique[-1][0])) if historique else 0
+    if not reste:
+        delai = max(delai, 3600 - (maintenant - historique[0][0]))
+    plafond = 0 if delai else min(a.max, reste)
     lot, nb_car = [], 0
     for c in pretes:
-        if len(lot) >= a.max or (lot and nb_car + len(c['texte']) > MAX_CARACTERES):
+        if len(lot) >= plafond or (lot and nb_car + len(c['texte']) > MAX_CARACTERES):
             break
         lot.append(c)
         nb_car += len(c['texte'])
@@ -252,6 +296,11 @@ def main():
             print('  %s %-7s %-14s %-24s %5d car. langues=%s [%s]' % (c['t'], c['id'] or c['cle'][:30], c['champ'], c['d'][:19], len(c['texte']), ','.join(c['langues']), statut))
         return 0
     json.dump(nouvel_etat, open(os.path.join(RACINE, 'etat.json'), 'w'))
+    attentes = [c['attente'] for c in cands if c['attente']]
+    if len(pretes) > len(lot):
+        attentes.append(delai or INTERVALLE)
+    prochaine = min(attentes) if attentes else None
+    suite(prochaine)
     if not lot:
         return 0
 
@@ -261,22 +310,20 @@ def main():
         return 2
     if code == 1:
         journal('passe sautée, quota au-dessus de %d %% (%s), %d contenus prêts' % (seuil, q_avant, len(lot)))
+        suite(REPRISE_QUOTA)
         return 0
 
     travail = os.path.join(TRAVAIL, datetime.datetime.now().strftime('%Y%m%d-%H%M%S'))
     os.makedirs(travail)
-    r = subprocess.run(SSH + ['cd ~/sly.refuges.info/ressources/traduction && tar cf - contexte.md glossaire-en.md glossaire-it.md glossaire-es.md glossaire-de.md'],
-                       capture_output=True, timeout=60)
-    if r.returncode:
-        print('glossaires illisibles : ' + r.stderr.decode()[:300], file=sys.stderr)
-        return 1
-    tarfile.open(fileobj=io.BytesIO(r.stdout)).extractall(travail, filter='data')
+    for nom in ['contexte.md'] + ['glossaire-%s.md' % l for l in ('en', 'it', 'es', 'de')]:
+        shutil.copyfile(os.path.join(GLOSSAIRES, nom), os.path.join(travail, nom))
     with open(os.path.join(travail, 'a_traduire.txt'), 'w', encoding='utf-8') as f:
         for c in lot:
             f.write('@@ %s %s %s cibles=%s\n%s\n' % (c['t'], c['num'], c['champ'], ','.join(c['langues']), c['texte'].replace('\r\n', '\n').strip('\n')))
     prompt = open(os.path.join(RACINE, 'prompt.md'), encoding='utf-8').read()
 
-    r = subprocess.run([CLAUDE, '-p', '--model', MODELE, '--tools', 'Read,Write', '--allowedTools', 'Read,Write', '--permission-mode', 'acceptEdits',
+    json.dump(historique + [[time.time(), len(lot)]], open(os.path.join(RACINE, 'appels.json'), 'w'))
+    r = subprocess.run([CLAUDE, '-p', '--model', MODELE, '--tools', 'Read,Write', '--permission-mode', 'acceptEdits',
                         '--no-session-persistence', '--output-format', 'json'],
                        input=prompt, capture_output=True, text=True, cwd=travail, timeout=1500)
     tokens = {}
@@ -322,6 +369,8 @@ def main():
     if lots:
         psql(sql)
     json.dump(nouvel_etat, open(os.path.join(RACINE, 'etat.json'), 'w'))
+    if any(nouvel_etat[cle(c)]['echecs'] < MAX_ECHECS for c, _ in ko):
+        suite(min(prochaine or INTERVALLE, INTERVALLE))
     _, q_apres = quota(100)
     entree = {'ts': datetime.datetime.now().isoformat(timespec='seconds'), 'en_attente': total, 'lot': len(lot), 'contenus_ok': ok_items,
               'refus': len(ko), 'lignes': len(lots), 'car_source': nb_car, 'duree_s': round(time.time() - debut),

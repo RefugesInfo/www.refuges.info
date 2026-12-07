@@ -1,0 +1,5 @@
+{
+  "permissions": {
+    "deny": ["Read(//home/sites/**)", "Read(//home/users/traduction/.pgpass)", "Read(//home/users/traduction/jeton.env)", "Read(//home/users/traduction/.claude/**)", "Read(//proc/**)", "Read(//etc/**)"]
+  }
+}

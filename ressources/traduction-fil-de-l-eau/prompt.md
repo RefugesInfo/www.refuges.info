@@ -21,7 +21,7 @@ Pour CHAQUE bloc et CHAQUE langue de `cibles=`, un bloc :
 puis la traduction (texte seul, sans commentaire ni guillemets ajoutés).
 Exemple : `@@ C 123 texte en fr` (traduction en anglais d'un texte source français).
 - `<langue_source>` : TOUJOURS un code à 2 lettres exactement (jamais « und », « xx », « ? »…) ; si le texte n'a pas de langue (URL, images, smileys ou pseudos seuls), mets `fr` avec le corps `NULL`. Sinon : code à 2 lettres de la langue du texte source (fr, en, it, es, de, co…) ; si le texte mélange deux langues : `fr+en`.
-- Écris le corps `NULL` (le mot seul) quand aucune traduction n'est nécessaire : la langue cible est déjà celle de la source (ou fait partie d'une source mixte), ou le texte n'a rien à traduire (URL, pseudo ou numéro seuls).
+- Écris le corps `NULL` (le mot seul) quand aucune traduction n'est nécessaire : la langue cible est déjà celle de la source (ou fait partie d'une source mixte), ou le texte n'a rien à traduire (URL, pseudo ou numéro seuls), ou la traduction serait identique à la source (nom propre, sigle, nom d'organisme, adresse, numéro de route ou de sentier…).
 - Source mixte et cible française : donne un français pur, sans doublon (garde les parties déjà en français, traduis les autres).
 
 # Règles de traduction
