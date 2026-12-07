@@ -9,10 +9,10 @@ EnvironmentFile=/home/users/traduction/jeton.env
 ExecStart=/usr/bin/python3 -I /home/users/traduction/fil-eau/ecoute.py
 Restart=always
 RestartSec=60
-NoNewPrivileges=yes
+# pas de NoNewPrivileges : « mail » passe par postdrop (setgid), qui doit écrire dans la file de postfix
 PrivateTmp=yes
 ProtectSystem=strict
-ReadWritePaths=/home/users/traduction
+ReadWritePaths=/home/users/traduction /var/spool/postfix/maildrop
 
 [Install]
 WantedBy=multi-user.target

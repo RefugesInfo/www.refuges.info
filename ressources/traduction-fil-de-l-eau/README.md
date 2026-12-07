@@ -6,10 +6,11 @@ en quelques minutes, et rangés dans la table `traductions`. En attendant, le si
 ## Priorités du projet de traduction
 
 1. **Nouveaux contenus et contenus modifiés** (commentaires, fiches, pages wiki, forum) : ce dossier.
-2. **Stock ancien des commentaires et des fiches** : traitement par lots à part, en cours.
+2. **Stock ancien des commentaires et des fiches** : `stock.py`, en cours.
 3. **Vieux messages du forum** : non prioritaire (voir en fin de page).
 
-La priorité se traduit par les seuils de quota : le fil de l'eau passe jusqu'à 90 %, le stock s'arrête avant.
+La priorité se traduit par les seuils de quota : le fil de l'eau passe jusqu'à 90 %, le stock s'arrête avant
+(60 % sur 5 h ; sur la semaine 40 % du mercredi au dimanche, 60 % le lundi, 80 % le mardi).
 
 ## Fonctionnement
 
@@ -46,13 +47,15 @@ Tout tourne sur le serveur du site, sous un utilisateur dédié `traduction`. Au
   dossier de travail jetable. Ni shell, ni accès à la base. La détection, le contrôle (URL, e-mails, balises,
   liens internes, longueur) et l'insertion sont faits par le script.
 - Un contenu refusé 3 fois par le contrôle est abandonné (jusqu'à ce que son texte change).
-- Les erreurs et un arriéré de plus de 50 contenus sont signalés par mail à `root`.
+- Les erreurs et un arriéré de plus de 50 contenus sont signalés par mail, de la part de `noreply@refuges.info`.
+  Le destinataire n'est pas dans le dépôt : `Environment=TRADUCTION_MAIL=<adresse>` dans
+  `/etc/systemd/system/refuges-traduction.service.d/mail.conf` (sinon `root`), et `MAILTO` dans la crontab.
 
 ## Fichiers
 
 | Fichier | Emplacement sur le serveur |
 |---|---|
-| `fil-eau.py`, `ecoute.py`, `prompt.md`, `quotas.sh` | `/home/users/traduction/fil-eau/` |
+| `fil-eau.py`, `ecoute.py`, `stock.py`, `prompt.md`, `quotas.sh` | `/home/users/traduction/fil-eau/` |
 | `claude-settings.json` | `/home/users/traduction/.claude/settings.json` |
 | `refuges-traduction.service` | `/etc/systemd/system/` |
 | `../sql/2026-12-07-triggers-signal-traduction.sql` | à exécuter dans la base |
@@ -69,9 +72,22 @@ Ce dossier est la copie de référence : une modification ici doit être recopi�
    KVM / Proxmox, choisir le type de processeur `host`.
 3. Générer un jeton avec `claude setup-token` (possible depuis n'importe quel poste avec un navigateur) et le placer
    dans `/home/users/traduction/jeton.env` (0600) : `CLAUDE_CODE_OAUTH_TOKEN=...`
-   **Le jeton est valable un an** (le premier : jusqu'en décembre 2027).
+   **Le jeton est valable un an** (le premier : jusqu'en décembre 2027). Le service envoie un mail chaque
+   semaine à partir du onzième mois, d'après la date du fichier `jeton.env`, avec la marche à suivre.
 4. Copier les fichiers selon le tableau ci-dessus, exécuter le SQL des triggers, puis
    `systemctl enable --now refuges-traduction`.
+
+## Traduction du stock
+
+`stock.py` traduit les commentaires et fiches anciens, fiches modifiées le plus récemment d'abord. Crontab de
+l'utilisateur `traduction` :
+
+    MAILTO=<adresse des alertes>
+    MAILFROM=noreply@refuges.info
+    */10 * * * * set -a; . "$HOME/jeton.env"; /usr/bin/python3 -I "$HOME/fil-eau/stock.py" >> "$HOME/fil-eau/stock.log"
+
+Quand il n'y a plus rien à traduire, un mail le signale : retirer alors la ligne cron. Diagnostic sans rien traduire :
+`python3 -I stock.py --dry` (avec le jeton dans l'environnement).
 
 ## Exploitation
 
@@ -98,4 +114,4 @@ Ce chantier n'est pas prioritaire et ne vient qu'après le stock des fiches et c
 
 ## Historique
 
-Jusqu'au 7 décembre 2026, un cron horaire sur une autre machine faisait ce travail.
+Jusqu'au 7 décembre 2026, des crons sur une autre machine faisaient ce travail.
