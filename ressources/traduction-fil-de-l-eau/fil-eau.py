@@ -43,7 +43,7 @@ WITH src AS (
  UNION ALL
  SELECT 'F', 'post_forum', f.post_id, 'texte', f.post_text, to_timestamp(greatest(f.post_time, f.post_edit_time)), ''
  FROM phpbb3_posts f
- WHERE f.post_visibility=1 AND f.forum_id NOT IN (@@FORUMS_EXCLUS@@) AND f.post_attachment=0 AND length(trim(coalesce(f.post_text,'')))>1
+ WHERE f.post_visibility=1 AND f.forum_id NOT IN (@@FORUMS_EXCLUS@@) AND length(trim(coalesce(f.post_text,'')))>1
  UNION ALL
  SELECT 'T', 'post_forum', tp.topic_id, 'titre_sujet', tp.topic_title, to_timestamp(tp.topic_time), ''
  FROM phpbb3_topics tp

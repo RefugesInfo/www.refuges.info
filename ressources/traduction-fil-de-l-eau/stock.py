@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""Traduction du STOCK de refuges.info (commentaires + champs de fiche anciens, 5 langues), sur le serveur du site,
+"""Traduction du STOCK de refuges.info (commentaires et champs de fiche en 5 langues, puis forum en en/it/es/de), sur le serveur du site,
 lancé par la crontab de l'utilisateur traduction.
 
 Réutilise le moteur du fil de l'eau (fil-eau.py, même dossier : validation déterministe, insertion gardée par hash, accès base,
@@ -7,11 +7,12 @@ prompt anti-injection). Une passe = un lot d'au plus --max-car caractères sourc
 Read/Write limités à un dossier jetable), validé hors LLM, inséré en base. Le LLM n'a ni shell ni base.
 
 Garde-fou quota (vérifié AVANT chaque passe, jamais dépassé grâce à une marge = coût estimé d'une passe) :
-  - quota 5 h  : plafond 60 %, tous les jours
-  - quota hebdo : plafond 40 % du mercredi au dimanche, 60 % le lundi, 80 % le mardi
+  - quota 5 h  : plafond 40 %, tous les jours
+  - quota hebdo : plafond 30 % du mercredi au dimanche, 60 % le lundi, 80 % le mardi
 Passe lancée seulement si quota_actuel + marge <= plafond. Sinon : pause (25 min si c'est le 5 h, 4 h si c'est l'hebdo).
 
-Ordre : fiche modifiée le plus récemment d'abord, avec ses commentaires. Contenus de moins de 24 h exclus (domaine du fil de l'eau,
+Ordre : d'abord les fiches et commentaires (fiche modifiée le plus récemment d'abord, avec ses commentaires), ensuite le forum
+(sujet ayant la réponse la plus récente d'abord : son titre puis ses messages dans l'ordre de la discussion). Contenus de moins de 24 h exclus (domaine du fil de l'eau,
 et les modérateurs retouchent souvent un texte juste après sa création). Quand il n'y a plus rien : fichier d'état `termine`.
 
 Options : --dry (diagnostic, rien d'écrit ni de traduit), --sans-insertion (traduit + valide, écrit le SQL, ne touche pas la base),
@@ -32,34 +33,44 @@ PAUSE_5H = 25 * 60
 PAUSE_HEBDO = 4 * 3600
 PAUSE_ECHEC = 30 * 60
 DELAI_ALERTE = 12 * 3600
-PLAFOND_HEBDO_DEFAUT = 40        # mercredi à dimanche
+PLAFOND_HEBDO_DEFAUT = 30        # mercredi à dimanche
 PLAFOND_HEBDO = {0: 60, 1: 80}   # lundi, mardi (weekday() : lundi = 0)
 
 SQL = """
 WITH items AS (
  SELECT 'C'::text AS t, 'commentaire'::text AS typ, c.id_commentaire AS id, 'texte'::text AS champ, c.texte AS texte,
-        p.id_point AS pid, p.date_derniere_modification AS dm, c.date::timestamptz AS d
+        p.id_point AS pid, p.date_derniere_modification AS dm, c.date::timestamptz AS d, 1 AS rang
  FROM commentaires c JOIN points p USING(id_point)
  WHERE NOT p.cache AND p.modele<>1 AND length(trim(c.texte))>1
  UNION ALL
- SELECT 'P', 'point', p.id_point, f.champ, f.v, p.id_point, p.date_derniere_modification, p.date_derniere_modification
+ SELECT 'P', 'point', p.id_point, f.champ, f.v, p.id_point, p.date_derniere_modification, p.date_derniere_modification, 1
  FROM points p, LATERAL (VALUES ('remarques',p.remarques),('acces',p.acces),('proprietaires',p.proprietaires)) f(champ,v)
  WHERE NOT p.cache AND p.modele<>1 AND length(trim(coalesce(f.v,'')))>1
+ UNION ALL
+ SELECT 'F', 'post_forum', m.post_id, 'texte', m.post_text, s.topic_id, to_timestamp(s.topic_last_post_time),
+        to_timestamp(greatest(m.post_time, m.post_edit_time)), 2
+ FROM phpbb3_posts m JOIN phpbb3_topics s USING(topic_id)
+ WHERE m.post_visibility=1 AND s.topic_visibility=1 AND m.forum_id NOT IN (@@FORUMS_EXCLUS@@) AND length(trim(coalesce(m.post_text,'')))>1
+ UNION ALL
+ SELECT 'T', 'post_forum', s.topic_id, 'titre_sujet', s.topic_title, s.topic_id, to_timestamp(s.topic_last_post_time), to_timestamp(s.topic_time), 2
+ FROM phpbb3_topics s
+ WHERE s.topic_visibility=1 AND s.forum_id NOT IN (@@FORUMS_EXCLUS@@, @@FORUM_TITRES_EXCLUS@@) AND length(trim(coalesce(s.topic_title,'')))>1
 ), st AS (
  SELECT i.*, md5(i.texte) AS h,
   coalesce((SELECT array_agg(x.langue::text) FROM traductions x WHERE x.type_objet=i.typ AND x.id_objet=i.id AND x.cle_objet='' AND x.champ=i.champ AND x.hash_source=md5(i.texte)), '{}'::text[]) AS ok
  FROM items i WHERE i.d < now() - interval '1 day'
 ), need AS (
- SELECT st.*, ARRAY(SELECT l FROM unnest(ARRAY['fr','en','it','es','de']) AS l WHERE l <> ALL(st.ok)) AS langues FROM st
+ SELECT st.*, ARRAY(SELECT l FROM unnest(CASE WHEN st.t IN ('F','T') THEN ARRAY['en','it','es','de'] ELSE ARRAY['fr','en','it','es','de'] END) AS l
+                    WHERE l <> ALL(st.ok)) AS langues FROM st
 ), cum AS (
  SELECT n.*, count(*) OVER () AS total, sum(length(n.texte)) OVER () AS total_car,
-        sum(length(n.texte)+120) OVER (ORDER BY n.dm DESC, n.pid, n.t DESC, n.id, n.champ) AS s
+        sum(length(n.texte)+120) OVER (ORDER BY n.rang, n.dm DESC, n.pid, n.t DESC, n.id, n.champ) AS s
  FROM need n WHERE cardinality(n.langues)>0
 )
 SELECT json_agg(json_build_object('t',t,'id',id,'cle','','champ',champ,'h',h,'texte',texte,'d',d,'langues',langues,'total',total,'total_car',total_car)
-                ORDER BY dm DESC, pid, t DESC, id, champ)
+                ORDER BY rang, dm DESC, pid, t DESC, id, champ)
 FROM cum WHERE s - (length(texte)+120) < @@LIM@@;
-""".replace('@@LIM@@', str(SQL_CUM))
+""".replace('@@LIM@@', str(SQL_CUM)).replace('@@FORUMS_EXCLUS@@', fil.FORUMS_EXCLUS).replace('@@FORUM_TITRES_EXCLUS@@', str(fil.FORUM_TITRES_EXCLUS))
 
 ANNEXE_PROMPT = """
 
@@ -108,7 +119,7 @@ def main():
     ap.add_argument('--marge-hebdo', type=int, default=1, help="points de quota hebdo réservés (une passe ~0,5)")
     ap.add_argument('--reset', action='store_true')
     a = ap.parse_args()
-    plafond5 = 60
+    plafond5 = 40
     plafond_h = PLAFOND_HEBDO.get(datetime.date.today().weekday(), PLAFOND_HEBDO_DEFAUT)
 
     verrou = open(os.path.join(RACINE, 'verrou-stock'), 'w')

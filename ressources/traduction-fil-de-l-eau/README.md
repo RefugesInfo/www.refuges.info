@@ -6,11 +6,11 @@ en quelques minutes, et rangés dans la table `traductions`. En attendant, le si
 ## Priorités du projet de traduction
 
 1. **Nouveaux contenus et contenus modifiés** (commentaires, fiches, pages wiki, forum) : ce dossier.
-2. **Stock ancien des commentaires et des fiches** : `stock.py`, en cours.
-3. **Vieux messages du forum** : non prioritaire (voir en fin de page).
+2. **Stock ancien des commentaires et des fiches** : `stock.py`, terminé le 8 décembre 2026.
+3. **Vieux messages du forum** : `stock.py`, après le stock des fiches et commentaires.
 
 La priorité se traduit par les seuils de quota : le fil de l'eau passe jusqu'à 90 %, le stock s'arrête avant
-(60 % sur 5 h ; sur la semaine 40 % du mercredi au dimanche, 60 % le lundi, 80 % le mardi).
+(40 % sur 5 h ; sur la semaine 30 % du mercredi au dimanche, 60 % le lundi, 80 % le mardi).
 
 ## Fonctionnement
 
@@ -35,7 +35,7 @@ Tout tourne sur le serveur du site, sous un utilisateur dédié `traduction`. Au
   traduit seulement s'il a moins d'un mois et n'a aucune traduction. Un grand ménage de modération ne consomme
   donc pas le quota.
 - **Traduction périmée** (le texte source a changé, détecté par son empreinte) : refaite.
-- Exclus : fiches cachées ou modèles, forums des modérateurs et des contacts, messages avec pièce jointe, titres
+- Exclus : fiches cachées ou modèles, forums des modérateurs et des contacts, titres
   de sujets du forum créé automatiquement depuis les fiches.
 
 ## Garde-fous
@@ -79,8 +79,8 @@ Ce dossier est la copie de référence : une modification ici doit être recopi�
 
 ## Traduction du stock
 
-`stock.py` traduit les commentaires et fiches anciens, fiches modifiées le plus récemment d'abord. Crontab de
-l'utilisateur `traduction` :
+`stock.py` traduit les commentaires et fiches anciens (fiches modifiées le plus récemment d'abord), puis le forum
+(sujets entiers, celui ayant la réponse la plus récente d'abord). Crontab de l'utilisateur `traduction` :
 
     MAILTO=<adresse des alertes>
     MAILFROM=noreply@refuges.info
@@ -104,13 +104,6 @@ Quand il n'y a plus rien à traduire, un mail le signale : retirer alors la lign
   modifier de nouveau.
 - La suppression d'un message du forum ne purge pas ses traductions.
 - Le contrôle automatique ne juge pas la qualité de la langue.
-
-## Projet non prioritaire : traduire tout le forum
-
-À moyen terme, le but est de traduire absolument tout dans les langues du site. Les fiches et commentaires anciens
-font l'objet d'un traitement par lots à part. **Le forum ancien n'est pas couvert** : environ 31 000 messages sans
-traduction au 7 décembre 2026 (hors forums exclus et messages avec pièce jointe).
-Ce chantier n'est pas prioritaire et ne vient qu'après le stock des fiches et commentaires.
 
 ## Historique
 

@@ -27,6 +27,7 @@ class listener implements EventSubscriberInterface
   protected $db;
   protected $user;
   protected $template;
+  protected $pieces_jointes = []; // post_id => pièces jointes telles que lues en base
   protected $cache_texte = [];  // post_id  => ['texte'=>, 'hash'=>, 'src'=>] | null
   protected $cache_titre = [];  // topic_id => ['texte'=>, 'hash'=>] | null
   protected $cache_forum = [];  // forum_id => ['nom'=>, 'description'=>] (texte traduit ou null)
@@ -42,6 +43,7 @@ class listener implements EventSubscriberInterface
   {
     return [
       'core.viewtopic_get_post_data'               => 'viewtopic_prefetch',
+      'core.viewtopic_modify_post_data'            => 'viewtopic_pieces_jointes',
       'core.viewtopic_modify_post_row'             => 'viewtopic_post',
       'core.viewtopic_modify_page_title'           => 'viewtopic_titre',
       'core.viewforum_modify_topicrow'             => 'viewforum_topic',
@@ -219,6 +221,12 @@ class listener implements EventSubscriberInterface
     $this->cache_titre += $this->charge('titre_sujet', [(int)$t['topic_id']], $langue);
   }
 
+  // Copie des pièces jointes avant que phpBB ne les transforme en HTML et retire de la liste celles insérées dans le texte
+  public function viewtopic_pieces_jointes($event)
+  {
+    $this->pieces_jointes = $event['attachments'];
+  }
+
   public function viewtopic_post($event)
   {
     $langue = $this->langue();
@@ -230,11 +238,18 @@ class listener implements EventSubscriberInterface
     $post_row['POST_SUBJECT'] = $this->sujet($row['post_subject'], $row['topic_id'], $topic_data['topic_title']);
 
     $t = $this->cache_texte[(int)$row['post_id']] ?? null;
-    // pas de traduction si le message a des pièces jointes (leur insertion dans le texte n'est pas rejouée ici)
-    if ($t && $t['hash'] === md5($row['post_text']) && empty($event['attachments'][$row['post_id']]))
+    if ($t && $t['hash'] === md5($row['post_text']))
     {
       $flags = ($row['bbcode_bitfield'] ? OPTION_FLAG_BBCODE : 0) | OPTION_FLAG_SMILIES;
       $traduit = generate_text_for_display($t['texte'], $row['bbcode_uid'], $row['bbcode_bitfield'], $flags, true);
+      // Même insertion que viewtopic.php pour les pièces jointes placées dans le texte ; les autres, affichées sous le
+      // message par phpBB, ne sont pas concernées. Compteur de vues ignoré : phpBB l'a déjà fait sur l'original.
+      if (!empty($this->pieces_jointes[$row['post_id']]))
+      {
+        $pieces = $this->pieces_jointes[$row['post_id']];
+        $compteur = [];
+        parse_attachments($topic_data['forum_id'], $traduit, $pieces, $compteur);
+      }
       $post_row['MESSAGE'] = $traduit.$this->mention($post_row['MESSAGE'], $t['src'], $langue);
     }
     $event['post_row'] = $post_row;
