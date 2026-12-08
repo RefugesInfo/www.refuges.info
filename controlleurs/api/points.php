@@ -183,6 +183,10 @@ switch ($req->detail) {
     $params->avec_infos_creation = true;
     $params->avec_infos_complementaires = true;
   case 'simple':
+    // Eau, chauffage et couvertures font partie du détail "simple" en geojson (filtres des cartes) ;
+    // les autres formats, qui ne sont pas filtrés par niveau de détail, restent inchangés
+    if ($req->format == "geojson")
+      $params->avec_infos_complementaires = true;
   case 'icone':
     $params->avec_infos_fiche = true;
 };
@@ -207,6 +211,12 @@ $filtre['simple'] = array_merge($filtre['icone'], [
   'etat' => ['valeur' => true],
   'places' => true,
   'lien' => true,
+  'info_comp' => [
+    'eau_a_proximite' => 'eau', // On renomme
+    'cheminee' => true,
+    'poele' => true,
+    'couvertures' => true,
+  ],
 ]);
 
 $filtre['complet'] = array_merge($filtre['simple'], [
