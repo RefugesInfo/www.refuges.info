@@ -2164,3 +2164,131 @@ msgstr "Reservado a los administradores"
 
 msgid "Page, versions et traductions purgées définitivement"
 msgstr "Página, versiones y traducciones purgadas definitivamente"
+
+msgid "Réinitialiser"
+msgstr "Restablecer"
+
+msgid "Hébergements"
+msgstr "Alojamientos"
+
+msgid "Eau à proximité (les points d'eau restent affichés)"
+msgstr "Agua cerca (los puntos de agua siguen visibles)"
+
+msgid "Eau"
+msgstr "Agua"
+
+msgid "Cheminée ou poêle. Ne filtre que les cabanes non gardées"
+msgstr "Chimenea o estufa. Solo filtra las cabañas no guardadas"
+
+msgid "Chauffage"
+msgstr "Calefacción"
+
+msgid "Ne filtre que les cabanes non gardées"
+msgstr "Solo filtra las cabañas no guardadas"
+
+msgid "Masque les points fermés, détruits, inutilisables ou taris"
+msgstr "Oculta los puntos cerrados, destruidos, inutilizables o secos"
+
+msgid "Utilisable"
+msgstr "Utilizable"
+
+msgid "Sans effet sur les points d'eau et passages délicats"
+msgstr "Sin efecto en puntos de agua y pasos delicados"
+
+msgid "Nombre de places :"
+msgstr "Número de plazas:"
+
+msgid "Nombre de places minimum"
+msgstr "Número mínimo de plazas"
+
+msgid "Nombre de places maximum"
+msgstr "Número máximo de plazas"
+
+msgid "Autres points"
+msgstr "Otros puntos"
+
+msgid "Altitude :"
+msgstr "Altitud:"
+
+msgid "Altitude minimum"
+msgstr "Altitud mínima"
+
+msgid "Altitude maximum"
+msgstr "Altitud máxima"
+
+msgid "Services visibles aux zooms forts"
+msgstr "Servicios visibles al acercar el mapa"
+
+msgid "Données %s"
+msgstr "Datos de %s"
+
+msgid "Export"
+msgstr "Exportación"
+
+msgid "Exporter en :"
+msgstr "Exportar en:"
+
+msgid "Cochez au moins un type de point"
+msgstr "Marca al menos un tipo de punto"
+
+msgid "Planifier itinéraire"
+msgstr "Planificar un itinerario"
+
+msgid "Créer un itinéraire"
+msgstr "Crear un itinerario"
+
+msgid "Replier ou rappeler les filtres"
+msgstr "Ocultar o mostrar los filtros"
+
+msgid "Donation"
+msgstr "Donar"
+
+msgid "%1$s à %2$s"
+msgstr "de %1$s a %2$s"
+
+msgid "indifférent"
+msgstr "indiferente"
+
+msgid "%s et plus"
+msgstr "%s o más"
+
+msgid "jusqu'à %s"
+msgstr "hasta %s"
+
+msgid "chargement…"
+msgstr "cargando…"
+
+msgid "erreur de chargement"
+msgstr "error de carga"
+
+msgid "%s pl."
+msgstr "%s plz."
+
+msgid "Aucun résultat"
+msgstr "Ningún resultado"
+
+msgid "hôtel"
+msgstr "hotel"
+
+msgid "ravitaillement"
+msgstr "avituallamiento"
+
+msgid "Ville, village, ..."
+msgstr "Ciudad, pueblo, ..."
+
+msgid "%s point affiché"
+msgid_plural "%s points affichés"
+msgstr[0] "%s punto mostrado"
+msgstr[1] "%s puntos mostrados"
+
+msgid "Réduire ou afficher la présentation"
+msgstr "Plegar o mostrar la presentación"
+
+msgid "Présentation"
+msgstr "Presentación"
+
+msgid "Aucun mur manquant. Ne filtre que les cabanes non gardées"
+msgstr "No falta ninguna pared. Solo filtra las cabañas no guardadas"
+
+msgid "Bien isolé"
+msgstr "Bien cerrado"

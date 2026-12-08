@@ -2163,3 +2163,131 @@ msgstr "Nur für Administratoren"
 
 msgid "Page, versions et traductions purgées définitivement"
 msgstr "Seite, Versionen und Übersetzungen endgültig entfernt"
+
+msgid "Réinitialiser"
+msgstr "Zurücksetzen"
+
+msgid "Hébergements"
+msgstr "Unterkünfte"
+
+msgid "Eau à proximité (les points d'eau restent affichés)"
+msgstr "Wasser in der Nähe (Wasserstellen bleiben sichtbar)"
+
+msgid "Eau"
+msgstr "Wasser"
+
+msgid "Cheminée ou poêle. Ne filtre que les cabanes non gardées"
+msgstr "Kamin oder Ofen. Filtert nur unbewirtschaftete Hütten"
+
+msgid "Chauffage"
+msgstr "Heizung"
+
+msgid "Ne filtre que les cabanes non gardées"
+msgstr "Filtert nur unbewirtschaftete Hütten"
+
+msgid "Masque les points fermés, détruits, inutilisables ou taris"
+msgstr "Blendet geschlossene, zerstörte, unbrauchbare oder versiegte Punkte aus"
+
+msgid "Utilisable"
+msgstr "Nutzbar"
+
+msgid "Sans effet sur les points d'eau et passages délicats"
+msgstr "Ohne Wirkung auf Wasserstellen und heikle Stellen"
+
+msgid "Nombre de places :"
+msgstr "Anzahl Plätze:"
+
+msgid "Nombre de places minimum"
+msgstr "Mindestanzahl Plätze"
+
+msgid "Nombre de places maximum"
+msgstr "Höchstanzahl Plätze"
+
+msgid "Autres points"
+msgstr "Andere Punkte"
+
+msgid "Altitude :"
+msgstr "Höhe:"
+
+msgid "Altitude minimum"
+msgstr "Mindesthöhe"
+
+msgid "Altitude maximum"
+msgstr "Maximale Höhe"
+
+msgid "Services visibles aux zooms forts"
+msgstr "Dienste nur bei starker Vergrößerung sichtbar"
+
+msgid "Données %s"
+msgstr "%s-Daten"
+
+msgid "Export"
+msgstr "Export"
+
+msgid "Exporter en :"
+msgstr "Exportieren als:"
+
+msgid "Cochez au moins un type de point"
+msgstr "Mindestens einen Punkttyp auswählen"
+
+msgid "Planifier itinéraire"
+msgstr "Route planen"
+
+msgid "Créer un itinéraire"
+msgstr "Route erstellen"
+
+msgid "Replier ou rappeler les filtres"
+msgstr "Filter ein- oder ausblenden"
+
+msgid "Donation"
+msgstr "Spenden"
+
+msgid "%1$s à %2$s"
+msgstr "%1$s bis %2$s"
+
+msgid "indifférent"
+msgstr "beliebig"
+
+msgid "%s et plus"
+msgstr "ab %s"
+
+msgid "jusqu'à %s"
+msgstr "bis %s"
+
+msgid "chargement…"
+msgstr "wird geladen…"
+
+msgid "erreur de chargement"
+msgstr "Fehler beim Laden"
+
+msgid "%s pl."
+msgstr "%s Pl."
+
+msgid "Aucun résultat"
+msgstr "Keine Ergebnisse"
+
+msgid "hôtel"
+msgstr "Hotel"
+
+msgid "ravitaillement"
+msgstr "Verpflegung"
+
+msgid "Ville, village, ..."
+msgstr "Stadt, Dorf, ..."
+
+msgid "%s point affiché"
+msgid_plural "%s points affichés"
+msgstr[0] "%s Punkt angezeigt"
+msgstr[1] "%s Punkte angezeigt"
+
+msgid "Réduire ou afficher la présentation"
+msgstr "Einführung ein- oder ausblenden"
+
+msgid "Présentation"
+msgstr "Einführung"
+
+msgid "Aucun mur manquant. Ne filtre que les cabanes non gardées"
+msgstr "Keine fehlende Wand. Filtert nur unbewirtschaftete Hütten"
+
+msgid "Bien isolé"
+msgstr "Rundum geschlossen"

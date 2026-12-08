@@ -2534,3 +2534,131 @@ msgstr "Administrators only"
 
 msgid "Page, versions et traductions purgées définitivement"
 msgstr "Page, versions and translations permanently purged"
+
+msgid "Réinitialiser"
+msgstr "Reset"
+
+msgid "Hébergements"
+msgstr "Accommodation"
+
+msgid "Eau à proximité (les points d'eau restent affichés)"
+msgstr "Water nearby (water points remain displayed)"
+
+msgid "Eau"
+msgstr "Water"
+
+msgid "Cheminée ou poêle. Ne filtre que les cabanes non gardées"
+msgstr "Fireplace or stove. Only filters wilderness huts"
+
+msgid "Chauffage"
+msgstr "Heating"
+
+msgid "Ne filtre que les cabanes non gardées"
+msgstr "Only filters wilderness huts"
+
+msgid "Masque les points fermés, détruits, inutilisables ou taris"
+msgstr "Hides closed, destroyed, unusable or dried-up points"
+
+msgid "Utilisable"
+msgstr "Usable"
+
+msgid "Sans effet sur les points d'eau et passages délicats"
+msgstr "No effect on water points and tricky passages"
+
+msgid "Nombre de places :"
+msgstr "Number of places:"
+
+msgid "Nombre de places minimum"
+msgstr "Minimum number of places"
+
+msgid "Nombre de places maximum"
+msgstr "Maximum number of places"
+
+msgid "Autres points"
+msgstr "Other points"
+
+msgid "Altitude :"
+msgstr "Altitude:"
+
+msgid "Altitude minimum"
+msgstr "Minimum altitude"
+
+msgid "Altitude maximum"
+msgstr "Maximum altitude"
+
+msgid "Services visibles aux zooms forts"
+msgstr "Services shown when zoomed in"
+
+msgid "Données %s"
+msgstr "%s data"
+
+msgid "Export"
+msgstr "Export"
+
+msgid "Exporter en :"
+msgstr "Export as:"
+
+msgid "Cochez au moins un type de point"
+msgstr "Select at least one point type"
+
+msgid "Planifier itinéraire"
+msgstr "Plan a route"
+
+msgid "Créer un itinéraire"
+msgstr "Create a route"
+
+msgid "Replier ou rappeler les filtres"
+msgstr "Hide or show the filters"
+
+msgid "Donation"
+msgstr "Donate"
+
+msgid "%1$s à %2$s"
+msgstr "%1$s to %2$s"
+
+msgid "indifférent"
+msgstr "any"
+
+msgid "%s et plus"
+msgstr "%s and above"
+
+msgid "jusqu'à %s"
+msgstr "up to %s"
+
+msgid "chargement…"
+msgstr "loading…"
+
+msgid "erreur de chargement"
+msgstr "loading error"
+
+msgid "%s pl."
+msgstr "%s pl."
+
+msgid "Aucun résultat"
+msgstr "No results"
+
+msgid "hôtel"
+msgstr "hotel"
+
+msgid "ravitaillement"
+msgstr "food supplies"
+
+msgid "Ville, village, ..."
+msgstr "Town, village, ..."
+
+msgid "%s point affiché"
+msgid_plural "%s points affichés"
+msgstr[0] "%s point shown"
+msgstr[1] "%s points shown"
+
+msgid "Réduire ou afficher la présentation"
+msgstr "Collapse or show the introduction"
+
+msgid "Présentation"
+msgstr "Introduction"
+
+msgid "Aucun mur manquant. Ne filtre que les cabanes non gardées"
+msgstr "No missing wall. Only filters wilderness huts"
+
+msgid "Bien isolé"
+msgstr "Fully enclosed"

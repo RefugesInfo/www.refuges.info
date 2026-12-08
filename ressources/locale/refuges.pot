@@ -2286,3 +2286,131 @@ msgstr ""
 
 msgid "suppression polygone"
 msgstr ""
+
+msgid "Réinitialiser"
+msgstr ""
+
+msgid "Hébergements"
+msgstr ""
+
+msgid "Eau à proximité (les points d'eau restent affichés)"
+msgstr ""
+
+msgid "Eau"
+msgstr ""
+
+msgid "Cheminée ou poêle. Ne filtre que les cabanes non gardées"
+msgstr ""
+
+msgid "Chauffage"
+msgstr ""
+
+msgid "Ne filtre que les cabanes non gardées"
+msgstr ""
+
+msgid "Masque les points fermés, détruits, inutilisables ou taris"
+msgstr ""
+
+msgid "Utilisable"
+msgstr ""
+
+msgid "Sans effet sur les points d'eau et passages délicats"
+msgstr ""
+
+msgid "Nombre de places :"
+msgstr ""
+
+msgid "Nombre de places minimum"
+msgstr ""
+
+msgid "Nombre de places maximum"
+msgstr ""
+
+msgid "Autres points"
+msgstr ""
+
+msgid "Altitude :"
+msgstr ""
+
+msgid "Altitude minimum"
+msgstr ""
+
+msgid "Altitude maximum"
+msgstr ""
+
+msgid "Services visibles aux zooms forts"
+msgstr ""
+
+msgid "Données %s"
+msgstr ""
+
+msgid "Export"
+msgstr ""
+
+msgid "Exporter en :"
+msgstr ""
+
+msgid "Cochez au moins un type de point"
+msgstr ""
+
+msgid "Planifier itinéraire"
+msgstr ""
+
+msgid "Créer un itinéraire"
+msgstr ""
+
+msgid "Replier ou rappeler les filtres"
+msgstr ""
+
+msgid "Donation"
+msgstr ""
+
+msgid "%1$s à %2$s"
+msgstr ""
+
+msgid "indifférent"
+msgstr ""
+
+msgid "%s et plus"
+msgstr ""
+
+msgid "jusqu'à %s"
+msgstr ""
+
+msgid "chargement…"
+msgstr ""
+
+msgid "erreur de chargement"
+msgstr ""
+
+msgid "%s pl."
+msgstr ""
+
+msgid "Aucun résultat"
+msgstr ""
+
+msgid "hôtel"
+msgstr ""
+
+msgid "ravitaillement"
+msgstr ""
+
+msgid "Ville, village, ..."
+msgstr ""
+
+msgid "%s point affiché"
+msgid_plural "%s points affichés"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Réduire ou afficher la présentation"
+msgstr ""
+
+msgid "Présentation"
+msgstr ""
+
+msgid "Aucun mur manquant. Ne filtre que les cabanes non gardées"
+msgstr ""
+
+msgid "Bien isolé"
+msgstr ""
