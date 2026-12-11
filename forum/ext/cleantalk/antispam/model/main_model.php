@@ -1,4 +1,5 @@
 <?php
+
 /**
  *
  * @package phpBB Extension - Antispam by CleanTalk
@@ -18,12 +19,19 @@ use phpbb\log\log;
 use cleantalk\antispam\model\Cleantalk;
 use cleantalk\antispam\model\CleantalkRequest;
 
+/**
+ * @psalm-suppress UnusedClass
+ */
 class main_model
 {
     const JS_FIELD_NAME = 'ct_checkjs';
     const JS_TIME_ZONE_FIELD_NAME = 'ct_timezone';
     const JS_PREVIOUS_REFERER = 'ct_prev_referer';
     const JS_PS_TIMESTAMP = 'ct_ps_timestamp';
+    /** Lifetime for ct_cookies_test (7 days); independent of prev_referer */
+    const COOKIE_TEST_LIFETIME = 604800;
+
+    const DEFAULT_SERVER_URL = 'https://moderate.cleantalk.org';
 
     /* @var \phpbb\config\config */
     protected $config;
@@ -82,7 +90,7 @@ class main_model
      * Checks data to spam
      *
      * @param array $spam_check array with values to check
-     * @return array                array with result flags
+     * @return array<string, mixed> array with result flags
      */
     public function check_spam($spam_check)
     {
@@ -111,10 +119,16 @@ class main_model
         $this->cleantalk->server_ttl = $this->config['cleantalk_antispam_server_ttl'];
         $this->cleantalk->server_changed = $this->config['cleantalk_antispam_server_changed'];
 
+        if ( empty($this->cleantalk->server_url) ) {
+            $this->cleantalk->server_url = self::DEFAULT_SERVER_URL;
+            $this->config->set('cleantalk_antispam_server_url', self::DEFAULT_SERVER_URL);
+        }
+
         //Timezone from JS, Page set timestamp
         $page_set_timestamp = $this->request->variable(self::JS_PS_TIMESTAMP, "none", false, \phpbb\request\request_interface::COOKIE);
         $js_timezone = $this->request->variable(self::JS_TIME_ZONE_FIELD_NAME, "none", false, \phpbb\request\request_interface::COOKIE);
-        $previous_referer = $this->request->variable($this->config['cookie_name'] . '_' . self::JS_PREVIOUS_REFERER, "none", false, \phpbb\request\request_interface::COOKIE);
+        // Set by JS (no phpBB cookie prefix), same as ct_checkjs / ct_ps_timestamp
+        $previous_referer = $this->request->variable(self::JS_PREVIOUS_REFERER, "none", false, \phpbb\request\request_interface::COOKIE);
 
         $js_timezone = ($js_timezone === "none" ? 0 : $js_timezone);
         $page_set_timestamp = ($page_set_timestamp === "none" ? 0 : intval($page_set_timestamp));
@@ -136,12 +150,14 @@ class main_model
                 'cookies_enabled' => $this->test_cookie(),
             )
         );
+        $spam_check_type = isset($spam_check['type']) && is_string($spam_check['type'])
+            ? $spam_check['type']
+            : '';
         $post_info = json_encode(
             array(
-                'comment_type' => $spam_check['type'],
+                'comment_type' => $spam_check_type,
                 'post_url' => $refferrer,
             )
-
         );
         $composer_json = json_decode(file_get_contents($this->phpbb_root_path . 'ext/cleantalk/antispam/composer.json'));
 
@@ -159,9 +175,12 @@ class main_model
         $this->cleantalk_request->sender_nickname = array_key_exists('sender_nickname', $spam_check) ? $spam_check['sender_nickname'] : '';
         $this->cleantalk_request->sender_ip = $this->cleantalk->cleantalk_get_real_ip();
         $this->cleantalk_request->submit_time = ($page_set_timestamp !== 0) ? time() - $page_set_timestamp : null;
+        $this->cleantalk_request->event_token = $this->request->variable('ct_bot_detector_event_token', '', false, \phpbb\request\request_interface::POST)
+            ?: null;
 
+        $ct_result = false;
         $start = microtime(true);
-        switch ( $spam_check['type'] ) {
+        switch ($spam_check_type) {
             case 'contact':
             case 'comment':
                 $this->cleantalk_request->message = (array_key_exists('message_title', $spam_check) ? $spam_check['message_title'] : '') .
@@ -174,7 +193,7 @@ class main_model
                 $ct_result = $this->cleantalk->isAllowUser($this->cleantalk_request);
                 break;
             case 'send_feedback':
-                $this->cleantalk_request->feedback = $spam_check['feedback'];
+                $this->cleantalk_request->feedback = isset($spam_check['feedback']) ? $spam_check['feedback'] : '';
                 $ct_result = $this->cleantalk->sendFeedback($this->cleantalk_request);
                 break;
         }
@@ -183,7 +202,7 @@ class main_model
         $ret_val = array();
         $ret_val['errno'] = 0;
         $ret_val['allow'] = 1;
-        $ret_val['ct_request_id'] = $ct_result->id;
+        $ret_val['ct_request_id'] = $ct_result ? $ct_result->id : null;
 
         // Last spam check time
         $this->config->set('cleantalk_stats__last_spam_request_time', time());
@@ -198,7 +217,7 @@ class main_model
         }
         if ( $ct_result ) {
             // First check errstr flag.
-            if ( !empty($ct_result->errstr) && $checkjs = 1
+            if ( !empty($ct_result->errstr) && $checkjs === 1
                     || (!empty($ct_result->inactive) && $ct_result->inactive == 1)
             ) {
                 // Cleantalk error so we go default way (no action at all).
@@ -247,7 +266,7 @@ class main_model
                 }
 
                 return $ret_val;
-            } elseif ( !empty($ct_result->errstr) && $checkjs = 0 ) {
+            } elseif ( !empty($ct_result->errstr) && $checkjs === 0 ) {
                 $ct_result->allow = 0;
             }
 
@@ -257,7 +276,7 @@ class main_model
                 $ret_val['ct_result_comment'] = $this->filter_response($ct_result->comment);
 
                 // Check stop_queue flag.
-                if ( $spam_check['type'] == 'comment' && $ct_result->stop_queue == 0 ) {
+                if ($spam_check_type === 'comment' && $ct_result->stop_queue == 0) {
                     // Spammer and stop_queue == 0 - to manual approvement.
                     $ret_val['stop_queue'] = 0;
                 } else {
@@ -288,25 +307,27 @@ class main_model
     }
 
     /**
-     * Sets cookie
+     * Sets cookie test probe (prev_referer is set from JS on each pageview).
+     * Only writes Set-Cookie when the probe is missing or invalid, to avoid
+     * sliding expiry / cache-busting headers on every pageview.
      */
     public function set_cookie()
     {
-        // Cookie names to validate
+        $expected = md5($this->config['cleantalk_antispam_apikey']);
+        $cookie_key = $this->config['cookie_name'] . '_ct_cookies_test';
+
+        if ( $this->request->is_set($cookie_key, \phpbb\request\request_interface::COOKIE) ) {
+            $existing = json_decode(htmlspecialchars_decode($this->request->variable($cookie_key, '', false, \phpbb\request\request_interface::COOKIE)), true);
+            if ( is_array($existing) && isset($existing['check_value']) && $existing['check_value'] === $expected ) {
+                return;
+            }
+        }
+
         $cookie_test_value = array(
             'cookies_names' => array(),
-            'check_value' => $this->config['cleantalk_antispam_apikey'],
+            'check_value' => $expected,
         );
-
-        // Pervious referer
-        if ( $this->request->server('HTTP_REFERER', '') !== '' ) {
-            $this->user->set_cookie('ct_prev_referer', $this->request->server('HTTP_REFERER', ''), 0);
-            $cookie_test_value['cookies_names'][] = 'ct_prev_referer';
-            $cookie_test_value['check_value'] .= $this->request->server('HTTP_REFERER', '');
-        }
-        // Cookies test
-        $cookie_test_value['check_value'] = md5($cookie_test_value['check_value']);
-        $this->user->set_cookie('ct_cookies_test', json_encode($cookie_test_value), 0);
+        $this->user->set_cookie('ct_cookies_test', json_encode($cookie_test_value), time() + self::COOKIE_TEST_LIFETIME);
     }
 
     /**
@@ -317,13 +338,14 @@ class main_model
 
         if ( $this->request->is_set($this->config['cookie_name'] . '_ct_cookies_test', \phpbb\request\request_interface::COOKIE) ) {
             $cookie_test = json_decode(htmlspecialchars_decode($this->request->variable($this->config['cookie_name'] . '_ct_cookies_test', '', false, \phpbb\request\request_interface::COOKIE)), true);
+            if (!is_array($cookie_test) || !isset($cookie_test['cookies_names'], $cookie_test['check_value']) || !is_array($cookie_test['cookies_names'])) {
+                return 0;
+            }
 
             $check_srting = $this->config['cleantalk_antispam_apikey'];
             foreach ( $cookie_test['cookies_names'] as $cookie_name ) {
                 $check_srting .= $this->request->variable($this->config['cookie_name'] . '_' . $cookie_name, '', false, \phpbb\request\request_interface::COOKIE);
             }
-            unset($cokie_name);
-
             if ( $cookie_test['check_value'] == md5(htmlspecialchars_decode($check_srting)) ) {
                 return 1;
             } else {
@@ -332,12 +354,11 @@ class main_model
         } else {
             return null;
         }
-
     }
 
-    /** Return array of JS-keys for checking
+    /** Return a JS key for checking
      *
-     * @return array
+     * @return int|string
      */
     public function cleantalk_get_checkjs_code()
     {
@@ -348,19 +369,26 @@ class main_model
 
         $key = rand();
 
+        if (!is_array($js_keys) || !isset($js_keys['keys']) || !is_array($js_keys['keys'])) {
+            $js_keys = array('keys' => array($key => time()));
+            $this->config_text->set_array(array(
+                'cleantalk_antispam_js_keys' => json_encode($js_keys),
+            ));
+            return $key;
+        }
+
         $keys = $js_keys['keys'];
-        $keys_checksum = md5(json_encode($keys));
+        $keys_checksum = md5((string)json_encode($keys));
 
         $latest_key_time = 0;
         if ( $keys ) {
             foreach ($keys as $k => $t) {
-
                 //fix for unknown time values
-                if (!is_numeric($t)){
+                if (!is_numeric($t)) {
                     $keys[$key] = time();
                     $js_keys['keys'] = $keys;
                     $this->config_text->set_array(array(
-                        'cleantalk_antispam_js_keys'	=> json_encode($js_keys),
+                        'cleantalk_antispam_js_keys'    => json_encode($js_keys),
                     ));
                     return $key;
                 }
@@ -383,7 +411,7 @@ class main_model
             $keys[$key] = time();
         }
 
-        if ( md5(json_encode($keys)) != $keys_checksum ) {
+        if ( md5((string)json_encode($keys)) != $keys_checksum ) {
             $js_keys['keys'] = $keys;
             $this->config_text->set_array(array(
                 'cleantalk_antispam_js_keys' => json_encode($js_keys),
@@ -391,27 +419,25 @@ class main_model
         }
 
         return $key;
-
     }
 
     /** Validating js key
      *
-     * @return array
+     * @return bool
      */
     public function cleantalk_is_valid_js()
     {
         $ct_checkjs_val = $this->request->variable(self::JS_FIELD_NAME, '', false, \phpbb\request\request_interface::COOKIE);
 
-        if ( isset($ct_checkjs_val) ) {
+        if ( $ct_checkjs_val !== '' ) {
             $config_js_keys = $this->config_text->get_array(array('cleantalk_antispam_js_keys'));
             $js_keys = isset($config_js_keys['cleantalk_antispam_js_keys']) ? json_decode($config_js_keys['cleantalk_antispam_js_keys'], true) : null;
 
-            if ( $js_keys ) {
+            if ( is_array($js_keys) && isset($js_keys['keys']) && is_array($js_keys['keys']) ) {
                 $result = array_key_exists($ct_checkjs_val, $js_keys['keys']);
             } else {
                 $result = false;
             }
-
         } else {
             $result = false;
         }
@@ -430,7 +456,6 @@ class main_model
         $haystack = $this->request->server('SERVER_NAME') . $this->request->server('REQUEST_URI');
 
         foreach ( $exclusions as $exclusion ) {
-
             if (
                 ($is_regexp && preg_match('/' . $exclusion . '/', $haystack) === 1) ||
                 stripos($haystack, $exclusion) !== false
@@ -443,77 +468,6 @@ class main_model
     }
 
     /**
-     * SpamFireWall update function
-     *
-     * @param null $access_key
-     *
-     * @return array|bool|type|int|mixed|string[]
-     */
-    public function sfw_update($access_key = null)
-    {
-
-        global $request, $config;
-
-        $api_server = !empty($request->variable('api_server', '')) ? urldecode($request->variable('api_server', '')) : null;
-        $data_id = !empty($request->variable('data_id', '')) ? urldecode($request->variable('data_id', '')) : null;
-        $file_url_nums = (!empty($request->variable('file_url_nums', '')) || (string)$request->variable('file_url_nums', '') === '0') ? urldecode($request->variable('file_url_nums', '')) : null;
-        $file_url_nums = isset($file_url_nums) ? explode(',', $file_url_nums) : null;
-
-        if ( !isset($api_server, $data_id, $file_url_nums) ) {
-
-            $result = \cleantalk\antispam\model\CleantalkSFW::sfw_update();
-
-        } elseif ( $api_server && $data_id && is_array($file_url_nums) && count($file_url_nums) ) {
-
-            $result = \cleantalk\antispam\model\CleantalkSFW::sfw_update($api_server, $data_id, $file_url_nums[0]);
-
-            if ( empty($result['error']) ) {
-
-                array_shift($file_url_nums);
-
-                if ( count($file_url_nums) ) {
-                    \cleantalk\antispam\model\CleantalkHelper::sendRawRequest(
-                        ($request->server('HTTPS', '') === 'on' ? "https" : "http") . "://" . $request->server('HTTP_HOST', ''),
-                        array(
-                            'spbc_remote_call_token' => md5($config['cleantalk_antispam_apikey']),
-                            'spbc_remote_call_action' => 'sfw_update',
-                            'plugin_name' => 'apbct',
-                            'api_server' => $api_server,
-                            'data_id' => $data_id,
-                            'file_url_nums' => implode(',', $file_url_nums),
-                        ),
-                        array('get', 'async')
-                    );
-                } else {
-                    //Files array is empty update sfw time
-                    $config->set('cleantalk_antispam_sfw_update_last_gc', time());
-
-                    return $result;
-                }
-            }
-        } else
-            return true;
-    }
-
-    /**
-     * SpamFireWall send logs function
-     *
-     */
-    public function sfw_send_logs($access_key)
-    {
-
-        global $config;
-
-        $result = \cleantalk\antispam\model\CleantalkSFW::send_logs($access_key);
-
-        if ( !isset($result['error']) ) {
-            $config->set('cleantalk_antispam_sfw_logs_send_last_gc', time());
-        }
-
-        return $result;
-    }
-
-    /**
      * Update and rotate statistics with requests execution time
      *
      * @param $exec_time
@@ -522,14 +476,19 @@ class main_model
     {
         $requests = $this->config_text->get_array(array('cleantalk_stats__requests'));
         $requests = isset($requests['cleantalk_stats__requests']) ? json_decode($requests['cleantalk_stats__requests'], true) : null;
+        if (!is_array($requests)) {
+            $requests = array();
+        }
 
         // Delete old stats
-        if ( !empty($requests) && min(array_keys($requests)) < time() - (86400 * 7) ) {
-            unset($requests[min(array_keys($requests))]);
+        $request_keys = array_keys($requests);
+        if ($request_keys !== array() && min($request_keys) < time() - (86400 * 7)) {
+            unset($requests[min($request_keys)]);
+            $request_keys = array_keys($requests);
         }
 
         // Create new if newest older than 1 day
-        if ( is_null($requests) || (!empty($requests) && max(array_keys($requests)) < time() - (86400 * 1)) ) {
+        if ($request_keys === array() || max($request_keys) < time() - 86400) {
             $requests[time()] = array('amount' => 0, 'average_time' => 0);
         }
 
