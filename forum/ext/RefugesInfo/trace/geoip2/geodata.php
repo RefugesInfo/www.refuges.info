@@ -1,4 +1,5 @@
 <?php
+// © Dominique Cavailhez 2015
 use GeoIp2\Database\Reader;
 include __DIR__.'/../geoip2/geoip2.phar';
 

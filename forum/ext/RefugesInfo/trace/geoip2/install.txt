@@ -1,5 +1,5 @@
 https://github.com/maxmind/GeoIP2-php/releases
-Download geoip2.phar V3.4.0
+Download geoip2.phar V3.5.0
 
 https://www.maxmind.com/en/accounts/1147244/geoip/downloads
 (create a free account)
