@@ -32,6 +32,8 @@ function controlesComuns(map) {
     preventScroll: true,
   });
 
+  map.attributionControl.setPrefix(false); // Attributions comme sur les anciennes cartes, sans la mention « Leaflet »
+
   // Réponse au contrôle GPS
   map.on('locationfound', (evt) => map.setView(evt.latlng, Math.max(15, map.getZoom()))); // Listener for GPS
 
@@ -62,6 +64,12 @@ function controlesComuns(map) {
  * COUCHES TUILÉES *
  *******************/
 function couchesDeFond(layerKeys) {
+  const lien = (url, texte) => '<a target="_blank" href="' + url + '">' + texte + '</a>',
+    legende = (url) => lien(url, textes_cartes.legende),
+    donation = lien('https://openmaps.fr/donate', '❤️ ' + textes_cartes.donation),
+    openstreetmap = lien('https://www.openstreetmap.org/copyright', 'OpenStreetMap'),
+    ign = '© ' + lien('https://www.geoportail.gouv.fr/', 'IGN');
+
   return {
     //TODO traduire les titres
 
@@ -69,56 +77,55 @@ function couchesDeFond(layerKeys) {
     OpenHikingMap: L.tileLayer(
       'https://tile.openmaps.fr/openhikingmap/{z}/{x}/{y}.png', {
         maxZoom: 18,
-        attribution: '<a href="https://wiki.openstreetmap.org/wiki/OpenHikingMap"> OpenHikingMap</a> | ' +
-          '<a href="https://openmaps.fr/map-legend/openhikingmap-legend.html">Légende</a>',
+        attribution: lien('https://wiki.openstreetmap.org/wiki/OpenHikingMap', '© OpenHikingMap') + ' ' +
+          donation + ' ' + openstreetmap + ' ' + legende('https://openmaps.fr/map-legend/openhikingmap-legend.html'),
       }),
     'AlpineQuest Topo': L.tileLayer(
       'https://www.refuges.info/proxy/aq-topo/?x={x}&y={y}&z={z}', {
         maxZoom: 16,
-        attribution: '<a href="https://alpinequest.net">AlpineQuest</a> | ' +
-          '<a href="https://www.openstreetmap.org/copyright">OSM</a> | ' +
-          '<a href="https://www.openstreetmap.org/panes/legend">Légende</a>'
+        attribution: '©' + lien('https://alpinequest.net', 'AlpineQuest') + ' | ' + openstreetmap + ' | ' +
+          legende('https://www.openstreetmap.org/panes/legend')
       }),
     OpenTopoMap: L.tileLayer(
       'https://tile.openmaps.fr/opentopomap/{z}/{x}/{y}.png', {
         maxZoom: 18,
-        attribution: '<a href="https://github.com/sletuffe/OpenTopoMap">OTM-R</a> | ' +
-          '<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> | ' +
-          '<a href="https://openmaps.fr/map-legend/opentopomap-legend.html">Légende</a>',
+        attribution: lien('https://github.com/sletuffe/OpenTopoMap', '© OTM-R') + ' ' +
+          donation + ' ' + openstreetmap + ' ' + legende('https://openmaps.fr/map-legend/opentopomap-legend.html'),
       }),
     'ISO-maps': L.tileLayer(
       'https://api.iso-maps.com/v1/tiles/{z}/{x}/{y}.webp?api_key=' + layerKeys.isomaps, {
         maxZoom: 16,
-        attribution: '<a href="https://www.iso-maps.com/">Isomaps</a> | ' +
-          '<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        attribution: '©' + lien('https://www.iso-maps.com/', 'Isomaps') + ' | ' + openstreetmap,
       }),
 
     // Thunderforest
     Outdoors: L.tileLayer(
       'https://api.thunderforest.com/outdoors/{z}/{x}/{y}{r}.png?apikey=' + layerKeys.thunderforest, {
         maxZoom: 22,
-        attribution: '<a href="https://www.thunderforest.com/">Thunderforest</a> | ' +
-          '<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        attribution: lien('https://www.thunderforest.com/', 'Thunderforest') + ' | ' + openstreetmap,
       }),
 
     TOP25: new IGNTileLayer(
       'https://data.geopf.fr/private/wmts?', {
         layer: 'GEOGRAPHICALGRIDSYSTEMS.MAPS',
         apikey: 'ign_scan_ws',
+      }, {
+        attribution: ign + ' | ' + legende('https://geoservices.ign.fr/sites/default/files/2021-07/DC_SCAN25_3-1.pdf'),
       }),
     'IGN plan': new IGNTileLayer(
       'https://data.geopf.fr/wmts?', {
         layer: 'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2',
         format: 'image/png',
+      }, {
+        attribution: ign + ' | ' + legende('https://geoservices.ign.fr/sites/default/files/2021-07/DC_Plan_IGN.pdf'),
       }),
 
     SwissTopo: L.tileLayer.wms(
       'https://wms.geo.admin.ch/?', {
         layers: 'ch.swisstopo.pixelkarte-farbe',
         format: 'image/jpeg',
-        attribution: '<a href="https://map.geo.admin.ch/">SwissTopo</a> | ' +
-          '<a href="https://prod-swishop-s3.s3.eu-central-1.amazonaws.com/2022-04/symbols_fr_0.pdf">Légende</a>',
-        maxZoom: 18,
+        attribution: '© ' + lien('https://map.geo.admin.ch/', 'SwissTopo') + ' | ' +
+          legende('https://prod-swishop-s3.s3.eu-central-1.amazonaws.com/2022-04/symbols_fr_0.pdf'),
       }),
     Espagne: new IGNTileLayer(
       'https://www.ign.es/wmts/mapa-raster?', {
@@ -126,28 +133,31 @@ function couchesDeFond(layerKeys) {
         style: 'default',
         tilematrixset: 'GoogleMapsCompatible',
       }, {
-        attribution: '<a href="https://www.ign.es/">Instituto Geográfico Nacional</a>'
+        attribution: '© ' + lien('https://www.ign.es/', 'Instituto Geográfico Nacional') + ' | ' +
+          legende('https://www.ign.es/web/resources/docs/IGNCnig/Especificaciones/catalogo_MTN25.pdf')
       }),
 
     'Photo Maxar': L.tileLayer.wms(
       'https://api.mapbox.com/v4/mapbox.satellite/{z}/{x}/{y}@2x.webp?access_token=' + layerKeys.mapbox, {
         maxZoom: 22,
-        attribution: '<a href="https://www.mapbox.com/"> Mapbox</a>',
+        attribution: '© ' + lien('https://www.mapbox.com/', 'Mapbox'),
       }),
     'Photo IGN': new IGNTileLayer(
       'https://data.geopf.fr/wmts?', {
         layer: 'ORTHOIMAGERY.ORTHOPHOTOS',
+      }, {
+        attribution: ign,
       }),
     'Photo ArcGIS': L.tileLayer(
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 19,
-        attribution: '<a href="https://www.arcgis.com/"> ArcGIS (Esri)</a>',
+        attribution: '© ' + lien('https://www.arcgis.com/', 'ArcGIS (Esri)'),
       }),
     'Photo Google': L.tileLayer(
       'https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
         subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
         maxZoom: 22,
-        attribution: '<a href="https://www.google.com/maps"> Google</a>',
+        attribution: '© ' + lien('https://www.google.com/maps', 'Google'),
       }),
   };
 }

@@ -30,4 +30,6 @@ add_lib('_cartes_leaflet.js');
 $vue->textes_cartes = array(
   'recherche' => _("Ville, village, ..."),
   'aucun_resultat' => _("Aucun résultat"),
+  'legende' => _("Légende"),
+  'donation' => _("Donation"),
 );
