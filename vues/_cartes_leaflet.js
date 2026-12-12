@@ -176,6 +176,7 @@ function addControlOverlays(map, overlays, options = {}) {
       hide: !sessionStorage.points, // N'appelle pas ajax s'il n'y a pas de sélection
       labels: true,
       clic: true,
+      filter: options.filtrePoints,
     }
   ).addTo(map);
 
@@ -213,4 +214,6 @@ function addControlOverlays(map, overlays, options = {}) {
             );
         }));
   }
+
+  return clusterPoints;
 }

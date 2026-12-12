@@ -82,6 +82,118 @@ if (polygoneAAfficher) {
     positionStorageArray[0],
   );
 
+/***********************
+ * FILTRES SUR POINTS  *
+ ***********************/
+const textes = <?=json_encode(array(
+    'intervalle' => _('%1$s à %2$s'),
+    'indifferent' => _("indifférent"),
+    'et_plus' => _("%s et plus"),
+    'jusqu_a' => _("jusqu'à %s"),
+    'un_point_affiche' => ngettext("%s point affiché", "%s points affichés", 1),
+    'points_affiches' => ngettext("%s point affiché", "%s points affichés", 2),
+  ))?>,
+  id_point_d_eau = <?=(int)$config_wri['id_point_d_eau']?>,
+  compteur_points = document.getElementById('compteur-points'), // absent, comme les filtres, sur la carte d'une zone
+  cases_criteres = [...document.querySelectorAll('input[name="critere"]')],
+  doubles_curseurs = [...document.querySelectorAll('.double-curseur')];
+
+function bornes(double_curseur) {
+  const curseur_minimum = double_curseur.querySelector('.curseur-minimum'),
+    curseur_maximum = double_curseur.querySelector('.curseur-maximum'),
+    minimum = Number(curseur_minimum.value),
+    maximum = Number(curseur_maximum.value);
+
+  return {
+    minimum,
+    maximum,
+    // Poignée en butée = pas de limite de ce côté
+    sans_minimum: minimum === Number(curseur_minimum.min),
+    sans_maximum: maximum === Number(curseur_maximum.max),
+  };
+}
+
+function dans_les_bornes(valeur, limites) {
+  if (limites.sans_minimum && limites.sans_maximum)
+    return true;
+
+  return valeur !== null && // valeur inconnue : écartée dès qu'on filtre
+    (limites.sans_minimum || valeur >= limites.minimum) &&
+    (limites.sans_maximum || valeur <= limites.maximum);
+}
+
+// Les types sont filtrés par l'API, les autres critères ici, sur sa réponse
+function point_retenu(element) {
+  const point = element.properties,
+    complements = point.info_comp || {},
+    limites = Object.fromEntries(doubles_curseurs.map((d) => [d.dataset.critere, bornes(d)])),
+    exige = Object.fromEntries(cases_criteres.map((c) => [c.value, c.checked])),
+    // false = ce type de point n'a pas de places (point d'eau, passage…) ; null = nombre inconnu
+    places = point.places?.nom ? point.places.valeur ?? null : false,
+    // undefined = ce type de point n'a pas ce critère : il n'est pas filtré
+    cheminee = complements.cheminee?.valeur,
+    poele = complements.poele?.valeur,
+    couvertures = complements.couvertures?.valeur,
+    mur = complements.manque_un_mur?.valeur;
+
+  if (!cases_criteres.length)
+    return true;
+
+  return dans_les_bornes(point.coord?.alt ?? null, limites.altitude) &&
+    (places === false || dans_les_bornes(places, limites.places)) &&
+    (!exige.eau || Number(point.type.id) === id_point_d_eau || complements.eau?.valeur === 'Oui') &&
+    (!exige.chauffage || (cheminee === undefined && poele === undefined) || cheminee === 'Oui' || poele === 'Oui') &&
+    (!exige.couvertures || couvertures === undefined || couvertures === 'Oui') &&
+    (!exige.isole || mur === undefined || mur === 'Non') &&
+    // La croix de l'icône marque tout ce qui est fermé ou détruit, quels que soient le type et la langue
+    (!exige.utilisable || !/_x(_|$)/.test(point.type.icone));
+}
+
+function afficher_valeurs_curseurs() {
+  for (const double_curseur of doubles_curseurs) {
+    const limites = bornes(double_curseur),
+      unite = double_curseur.dataset.unite;
+    let texte = textes.intervalle.replace('%1$s', limites.minimum + unite).replace('%2$s', limites.maximum + unite);
+
+    if (limites.sans_minimum && limites.sans_maximum)
+      texte = textes.indifferent;
+    else if (limites.sans_maximum)
+      texte = textes.et_plus.replace('%s', limites.minimum + unite);
+    else if (limites.sans_minimum)
+      texte = textes.jusqu_a.replace('%s', limites.maximum + unite);
+
+    double_curseur.querySelector('output').textContent = texte;
+  }
+}
+
+// Le compteur ne porte que sur ce qui est à l'écran
+function compter_points(couche) {
+  if (!compteur_points)
+    return;
+
+  const vue = map.getBounds(),
+    nombre = couche.getLayers().filter((marqueur) => vue.contains(marqueur.getLatLng())).length;
+
+  compteur_points.textContent = (nombre > 1 ? textes.points_affiches : textes.un_point_affiche).replace('%s', nombre);
+}
+
+// Mémorisation des critères dans le navigateur
+function memoriser_criteres() {
+  localStorage.criteres_points = JSON.stringify({
+    criteres: cases_criteres.filter((c) => c.checked).map((c) => c.value),
+    bornes: Object.fromEntries(doubles_curseurs.map((d) => [d.dataset.critere, [...d.querySelectorAll('input')].map((c) => c.value)])),
+  });
+}
+
+if (localStorage.criteres_points) {
+  const choix = JSON.parse(localStorage.criteres_points);
+
+  cases_criteres.forEach((c) => c.checked = choix.criteres.includes(c.value));
+  for (const double_curseur of doubles_curseurs)
+    double_curseur.querySelectorAll('input').forEach((c, rang) => c.value = choix.bornes[double_curseur.dataset.critere]?.[rang] ?? c.value);
+}
+afficher_valeurs_curseurs();
+
 /************************
  * COUCHES VECTORIELLES *
  ************************/
@@ -159,7 +271,8 @@ else {
   }
 
   // Sélecteur de couches overlays
-  addControlOverlays(map, overlays, {
+  const couche_points = addControlOverlays(map, overlays, {
+    filtrePoints: point_retenu,
     serveurAPI: 'https://<?=$_SERVER["SERVER_NAME"]?>',
     version: <?=$vue->version_features?>,
     labels: true,
@@ -172,6 +285,43 @@ else {
       minWindowWidth: 0, // toujours dans le volet
     },
   }, );
+
+  couche_points.on('redraw', () => compter_points(couche_points));
+  map.on('moveend', () => compter_points(couche_points));
+
+  const appliquer_criteres = () => {
+    afficher_valeurs_curseurs();
+    couche_points.redraw();
+    memoriser_criteres();
+  };
+
+  // Les deux poignées d'un même curseur ne se croisent pas
+  for (const double_curseur of doubles_curseurs) {
+    const curseur_minimum = double_curseur.querySelector('.curseur-minimum'),
+      curseur_maximum = double_curseur.querySelector('.curseur-maximum');
+
+    curseur_minimum.addEventListener('input', () => {
+      if (Number(curseur_minimum.value) > Number(curseur_maximum.value))
+        curseur_minimum.value = curseur_maximum.value;
+      // Poignées confondues tout à droite : celle du minimum doit rester saisissable
+      curseur_minimum.style.zIndex = Number(curseur_minimum.value) > Number(curseur_minimum.max) / 2 ? 1 : 0;
+    });
+    curseur_maximum.addEventListener('input', () => {
+      if (Number(curseur_maximum.value) < Number(curseur_minimum.value))
+        curseur_maximum.value = curseur_minimum.value;
+      curseur_minimum.style.zIndex = 0;
+    });
+  }
+
+  document.getElementById('filtres-points')?.addEventListener('input', appliquer_criteres);
+  document.getElementById('reinitialiser-filtres')?.addEventListener('click', () => {
+    cases_criteres.forEach((c) => c.checked = c.defaultChecked);
+    document.querySelectorAll('#filtres-points input[type="range"]').forEach((c) => c.value = c.defaultValue);
+    // Les types de points, reconnaissables à leur icône, sont tous recochés
+    document.querySelectorAll('.leaflet-control-layers-overlays label:has(img) input:not(:checked)')
+      .forEach((c) => c.click());
+    appliquer_criteres();
+  });
 }
 
 /*****************

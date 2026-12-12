@@ -18,8 +18,54 @@
         </details>
       <?php } ?>
 
+      <?php $est_une_zone = $polygone && $polygone->id_polygone_type == $config_wri['id_zone']; ?>
+      <?php if (!$est_une_zone) { ?>
+        <div class="barre-compteur">
+          <span id="compteur-points"></span>
+          <button type="button" id="reinitialiser-filtres" class="pilule"><?=_("Réinitialiser")?></button>
+        </div>
+      <?php } ?>
+
       <div id="conteneur-selecteur-points"></div>
       <a href="<?=lien_wiki('legende_carte')?>"><?=_("Légende")?></a>
+
+      <?php if (!$est_une_zone) { ?>
+        <div id="filtres-points">
+          <div class="groupe-pilules">
+            <label class="pilule" title="<?=_("Eau à proximité (les points d'eau restent affichés)")?>">
+              <input type="checkbox" name="critere" value="eau"> <?=_("Eau")?>
+            </label>
+            <label class="pilule" title="<?=_("Cheminée ou poêle. Ne filtre que les cabanes non gardées")?>">
+              <input type="checkbox" name="critere" value="chauffage"> <?=_("Chauffage")?>
+            </label>
+            <label class="pilule" title="<?=_("Ne filtre que les cabanes non gardées")?>">
+              <input type="checkbox" name="critere" value="couvertures"> <?=_("Couvertures")?>
+            </label>
+            <label class="pilule" title="<?=_("Masque les points fermés, détruits, inutilisables ou taris")?>">
+              <input type="checkbox" name="critere" value="utilisable"> <?=_("Utilisable")?>
+            </label>
+            <label class="pilule" title="<?=_("Aucun mur manquant. Ne filtre que les cabanes non gardées")?>">
+              <input type="checkbox" name="critere" value="isole"> <?=_("Bien isolé")?>
+            </label>
+          </div>
+
+          <div class="double-curseur" data-critere="places" data-unite="" title="<?=_("Sans effet sur les points d'eau et passages délicats")?>">
+            <div><?=_("Nombre de places :")?> <output></output></div>
+            <div class="piste">
+              <input type="range" class="curseur-minimum" min="0" max="40" step="1" value="0" aria-label="<?=_("Nombre de places minimum")?>">
+              <input type="range" class="curseur-maximum" min="0" max="40" step="1" value="40" aria-label="<?=_("Nombre de places maximum")?>">
+            </div>
+          </div>
+
+          <div class="double-curseur" data-critere="altitude" data-unite=" m">
+            <div><?=_("Altitude :")?> <output></output></div>
+            <div class="piste">
+              <input type="range" class="curseur-minimum" min="0" max="4500" step="100" value="0" aria-label="<?=_("Altitude minimum")?>">
+              <input type="range" class="curseur-maximum" min="0" max="4500" step="100" value="4500" aria-label="<?=_("Altitude maximum")?>">
+            </div>
+          </div>
+        </div>
+      <?php } ?>
 
       <?php if (!$polygone || $polygone->id_polygone_type == $config_wri['id_massif']) { ?>
     <p id="export-carte">

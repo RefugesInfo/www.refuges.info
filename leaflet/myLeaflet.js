@@ -46,6 +46,7 @@ function roundBounds(bounds, decimals) {
  * params : {name:'value', ...}                  *
  * options :                                     *
  *   hide: don't get the data & hide the layer   *
+ *   filter: (feature) => boolean, see redraw()  *
  *   ...L.geoJson options                        *
  *************************************************/
 class GeoJsonAjaxBboxLayer extends L.MarkerClusterGroup {
@@ -77,20 +78,39 @@ class GeoJsonAjaxBboxLayer extends L.MarkerClusterGroup {
     };
     const uri = this._url + '?' + new URLSearchParams(this._par).toString();
 
-    if (this._opt.hide)
-      this.clearLayers(); // Clear existing content
-    else
-      fetch(uri)
+    this._abort?.abort(); // A pending request is obsolete
+    this._abort = new AbortController();
+
+    if (this._opt.hide) {
+      this._json = null;
+      this.redraw();
+    } else
+      fetch(uri, {
+        signal: this._abort.signal,
+      })
       .then((response) => response.json())
       .then((json) => {
-        this.clearLayers(); // Clear existing content
-
-        // Add new vector layer with new geoJson features
-        const vectorLayer = new L.GeoJSON(null, this._opt);
-
-        vectorLayer.addData(json);
-        this.addLayer(vectorLayer);
+        this._json = json;
+        this.redraw();
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError')
+          console.error(error);
       });
+  }
+
+  // Display the last received data, according to the filter option
+  redraw() {
+    this.clearLayers(); // Clear existing content
+
+    if (this._json) {
+      // Add new vector layer with new geoJson features
+      const vectorLayer = new L.GeoJSON(null, this._opt);
+
+      vectorLayer.addData(this._json);
+      this.addLayer(vectorLayer);
+    }
+    this.fire('redraw');
   }
 
   // Overrides MarkerClusterGroup.onAdd to get the map
