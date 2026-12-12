@@ -352,24 +352,133 @@ class CouchePolygonesWri extends GeoJsonAjaxBboxLayer {
 /**************************
  * Couches OSM - OverPass *
  **************************/
-function overPassLayer(definition, options = {}) {
-  const query = definition.split(':');
+/**
+ * One layer per OSM service, all of them filled by a single Overpass request,
+ * as the server only accepts one request at a time.
+ * definitions: {label: {icon, selectors: [Overpass tag filters]}}
+ * Returns {label: layer}
+ */
+function overPassLayers(definitions, options = {}) {
+  const services = Object.values(definitions).map((definition) => ({
+    ...definition,
+    layer: L.layerGroup([], {minZoom: overPassLayers.minZoom}),
+    areas: [], // Already loaded
+    ids: new Set(),
+  }));
+  let map = null,
+    timer = null,
+    busy = false,
+    failures = 0;
 
-  return new L.OverPassLayer({
-    endPoint: options.overpassApi || 'https://overpass-api.de/api/',
-    query: '(nwr' + query[1] + '({{bbox}}););out center;',
-    markerIcon: L.icon({
-      iconUrl: options.iconApi + query[0]
-        .replaceAll('ô', 'o')
-        .replaceAll(/[^a-z]/gu, '') + '.svg',
-      iconSize: [24, 24],
-      iconAnchor: [12, 12],
-    }),
-    minZoom: 12,
-    minZoomIndicatorEnabled: false,
+  // Waits for the end of the clicks and moves before asking the server
+  function schedule(delay = 1000) {
+    clearTimeout(timer);
+    timer = setTimeout(update, delay);
+  }
+
+  function userAction() {
+    failures = 0;
+    schedule();
+  }
+
+  async function update() {
+    if (busy || map.getZoom() < overPassLayers.minZoom)
+      return; // The end of the current request will call us again
+
+    const view = map.getBounds(),
+      // Checked services which don't have this view yet
+      wanted = services.filter((service) => map.hasLayer(service.layer) &&
+        !service.areas.some((area) => area.contains(view)));
+
+    if (!wanted.length)
+      return;
+
+    const area = view.pad(0.2), // A bit larger to allow small moves
+      bbox = [area.getSouth(), area.getWest(), area.getNorth(), area.getEast()]
+      .map((value) => value.toFixed(5)).join(),
+      // One output by service, each one followed by a count which marks its end
+      query = '[out:json][timeout:25];' + wanted.map((service) =>
+        '(' + service.selectors.map((selector) => 'nwr' + selector + '(' + bbox + ');').join('') + ');' +
+        'out center;out count;').join('');
+
+    busy = true;
+
+    try {
+      const response = await fetch(
+        (options.overpassApi || 'https://overpass-api.de/api/') + 'interpreter?data=' + encodeURIComponent(query), {
+          signal: AbortSignal.timeout(40000),
+        });
+
+      if (!response.ok)
+        throw new Error('Overpass: HTTP ' + response.status);
+
+      const data = await response.json();
+
+      if (data.remark) // Server error or timeout: the result is incomplete
+        throw new Error('Overpass: ' + data.remark);
+
+      let rank = 0;
+
+      for (const element of data.elements)
+        if (element.type === 'count')
+          rank++;
+        else
+          addMarker(wanted[rank], element);
+
+      wanted.forEach((service) => service.areas.push(area));
+      failures = 0;
+      busy = false;
+      schedule(); // The view or the selection may have changed meanwhile
+    } catch (error) {
+      console.warn(error);
+      busy = false;
+
+      // The server may be busy with another visitor: try again, but not endlessly
+      if (++failures <= 3)
+        schedule(5000);
+    }
+  }
+
+  function addMarker(service, element) {
+    const id = element.type + element.id;
+
+    if (service.ids.has(id))
+      return;
+    service.ids.add(id);
+
+    // OSM tags in a popup
+    const table = document.createElement('table');
+
+    for (const [key, value] of Object.entries(element.tags || {})) {
+      const row = table.insertRow();
+
+      row.insertCell().textContent = key;
+      row.insertCell().textContent = value;
+    }
+
+    L.marker(element.center || element, {
+        icon: L.icon({
+          iconUrl: options.iconApi + service.icon + '.svg',
+          iconSize: [24, 24],
+          iconAnchor: [12, 12],
+        }),
+      })
+      .bindPopup(table)
+      .addTo(service.layer);
     //TODO label on hover
-  });
+  }
+
+  for (const service of services)
+    service.layer.on('add', () => {
+      map = service.layer._map;
+      map.off('moveend', userAction).on('moveend', userAction);
+      userAction();
+    });
+
+  return Object.fromEntries(Object.keys(definitions).map((label, rank) => [label, services[rank].layer]));
 }
+
+overPassLayers.minZoom = 12;
 
 /**********************
  * File upload button *

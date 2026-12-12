@@ -13,8 +13,6 @@ require_once ("wiki.php");
 require_once ("polygone.php");
 require_once ("meta_donnee.php");
 require_once ("leaflet_libs.php");
-add_lib('overpass/dist/OverPassLayer.bundle.js', 'chemin_leaflet');
-add_lib('overpass/dist/OverPassLayer.css', 'chemin_leaflet');
 add_lib('index.css');
 
 // Tables servant à la construction du sélecteur de couches

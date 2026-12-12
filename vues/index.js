@@ -281,20 +281,19 @@ else {
 
     // Couches OSM OverPass
     const definitionCouchesOverpass = {
-      '<?=_("hôtel")?>': 'hotel:["tourism"~"hotel|guest_house|chalet|hostel|apartment"]',
-      '<?=_("camping")?>': 'camping:["tourism"="camp_site"]',
-      '<?=_("point d\'eau")?>': 'point d\'eau:["natural"="spring"]({{bbox}});nwr["amenity"="drinking_water"]',
-      '<?=_("ravitaillement")?>': 'ravitaillement:["shop"~"supermarket|convenience"]',
-      '<?=_("parking")?>': 'parking:["amenity"="parking"]["access"!="private"]',
-      '<?=_("bus")?>': 'bus:["highway"="bus_stop"]',
+      [<?=json_encode(_("hôtel"))?>]: {icon: 'hotel', selectors: ['["tourism"~"hotel|guest_house|chalet|hostel|apartment"]']},
+      [<?=json_encode(_("camping"))?>]: {icon: 'camping', selectors: ['["tourism"="camp_site"]']},
+      [<?=json_encode(_("point d'eau"))?>]: {icon: 'pointdeau', selectors: ['["natural"="spring"]', '["amenity"="drinking_water"]']},
+      [<?=json_encode(_("ravitaillement"))?>]: {icon: 'ravitaillement', selectors: ['["shop"~"supermarket|convenience"]']},
+      [<?=json_encode(_("parking"))?>]: {icon: 'parking', selectors: ['["amenity"="parking"]["access"!="private"]']},
+      [<?=json_encode(_("bus"))?>]: {icon: 'bus', selectors: ['["highway"="bus_stop"]']},
     };
 
-    for (const [name, definition] of Object.entries(definitionCouchesOverpass))
-      groupes['services-osm'][name] = overPassLayer(definition, {
-        overpassApi: '<?=$config_wri["mapKeys"]["overpass"]??""?>',
-        iconApi: 'https://<?=$_SERVER["SERVER_NAME"]?>/images/icones/',
-        // L'état des couches OverPass n'est pas mémorisé
-      });
+    // Une seule requête à Overpass pour tous les services cochés. Leur état n'est pas mémorisé
+    Object.assign(groupes['services-osm'], overPassLayers(definitionCouchesOverpass, {
+      overpassApi: '<?=$config_wri["mapKeys"]["overpass"]??""?>',
+      iconApi: 'https://<?=$_SERVER["SERVER_NAME"]?>/images/icones/',
+    }));
   }
 
   groupes.calques['<?=_("Itinéraires")?>'] = coucheItineraires;
