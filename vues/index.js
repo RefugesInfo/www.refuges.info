@@ -13,11 +13,7 @@ const tileLayers = couchesDeFond(<?=json_encode($config_wri['mapKeys'])?>),
 fondDecarteActif.addTo(map);
 
 // Sélecteur de couches de fond
-new ControlLayersPermanent(
-  tileLayers, {
-    '<?=_("Itinéraires")?>': coucheItineraires,
-  },
-).addTo(map);
+new ControlLayersPermanent(tileLayers).addTo(map);
 
 // Tous les contrôles sont à droite, sous le sélecteur de fonds : la gauche est au volet
 L.control.zoom({position: 'topright'}).addTo(map);
@@ -239,6 +235,8 @@ if (polygoneAAfficher && polygoneAAfficher.id_polygone_type === 11) {
         fillOpacity: 0.5, // Un peu plus visibles que sur les autres cartes car il n'y a que ça
       },
     }).addTo(map);
+
+  addSelecteurVolet(map, 'calques', {'<?=_("Itinéraires")?>': coucheItineraires}, {...sessionStorage});
 }
 
 // CARTE NORMALE (/) OU PAGE D'UN MASSIF (/nav/id_de_massif)
@@ -298,6 +296,8 @@ else {
         // L'état des couches OverPass n'est pas mémorisé
       });
   }
+
+  groupes.calques['<?=_("Itinéraires")?>'] = coucheItineraires;
 
   // Sélecteur de couches overlays
   const couche_points = addControlOverlays(map, groupes, {
