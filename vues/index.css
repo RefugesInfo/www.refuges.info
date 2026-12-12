@@ -123,6 +123,8 @@ html body { /* plus spécifique que bandeau.css, chargé après */
 }
 
 #contenu-volet {
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
   height: 100%;
   overflow-y: auto;
@@ -325,5 +327,31 @@ html body { /* plus spécifique que bandeau.css, chargé après */
   background-color: var(--couleur_lien);
   box-shadow: 0 0 3px black;
   pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Menus dépliants en bas du volet */
+#contenu-volet>* {
+  flex-shrink: 0;
+}
+
+#panneau-export,
+#panneau-itineraire {
+  border-top: 1px solid var(--couleur_decoration_titres);
+  padding: 6px 0;
+}
+
+#panneau-export,
+#panneau-itineraire:first-of-type {
+  margin-top: auto;
+}
+
+#panneau-export~#panneau-itineraire {
+  margin-top: 0;
+}
+
+#panneau-export>summary,
+#panneau-itineraire>summary {
+  font-weight: bold;
   cursor: pointer;
 }

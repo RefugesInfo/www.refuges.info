@@ -68,6 +68,8 @@
       <?php } ?>
 
       <?php if (!$polygone || $polygone->id_polygone_type == $config_wri['id_massif']) { ?>
+        <details id="panneau-export">
+          <summary><?=_("Export")?></summary>
     <p id="export-carte">
       <?=_("Export des points refuges.info sélectionnés sur la carte au format")?>
       <select name="format" onchange="addRemoveOverlay()">
@@ -84,7 +86,13 @@
       <a title="<?=_("Télécharger le fichier")?>"><?=_("Télécharger")?></a>
       <?=_("ou")?> <a onclick="copyExportLink()" title="<?=_("Copier le lien dans le clipboard")?>">🔗</a>
     </p>
+        </details>
       <?php } ?>
+
+      <details id="panneau-itineraire">
+        <summary><?=_("Planifier itinéraire")?></summary>
+        <p><?=_("Créer un itinéraire")?></p>
+      </details>
 
       <!-- GESTION DES POLYGONES -->
       <?php if (est_moderateur()) {
