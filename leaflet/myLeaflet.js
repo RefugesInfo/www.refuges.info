@@ -574,7 +574,7 @@ const ControlLayersPermanent = L.Control.Layers.extend({
     for (const [name, layer] of Object.entries(this._overlays))
       if (layer.options.storage) {
         // Display the saved layers at the map init
-        if (sessionStorage[layer.options.storage[0]].split(',')
+        if ((this.options.selection || sessionStorage)[layer.options.storage[0]]?.split(',')
           .includes(layer.options.storage[1].toString()))
           layer.addTo(map);
 

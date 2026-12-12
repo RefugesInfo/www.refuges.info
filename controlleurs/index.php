@@ -22,6 +22,7 @@ $types_points = [];
 foreach (types_point_affichables() as $pt) {
   $types_points[] = [
     'id' => $pt->id_point_type,
+    'hebergement' => in_array($pt->id_point_type, $config_wri['tout_type_refuge']),
     'nom_traduit' => _($pt->nom_type),
     'icone' => $config_wri['correspondance_type_icone'][replace_url($pt->nom_type)] ?? 'a63',
   ];

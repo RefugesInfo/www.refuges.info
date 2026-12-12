@@ -147,14 +147,20 @@ html body { /* plus spécifique que bandeau.css, chargé après */
 }
 
 /* Les cases du sélecteur de couches en pilules, au style de celles du formulaire d'ajout de point */
-#conteneur-selecteur-points .leaflet-control-layers-overlays {
+.groupe-couches .leaflet-control-layers-overlays {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   padding: 5px 0;
 }
 
-#conteneur-selecteur-points label {
+.bloc-filtres,
+#calques:not(:empty) {
+  border-top: 1px solid var(--couleur_decoration_titres);
+  padding-bottom: 4px;
+}
+
+.groupe-couches label {
   display: inline-flex;
   align-items: center;
   min-height: 26px;
@@ -167,29 +173,29 @@ html body { /* plus spécifique que bandeau.css, chargé après */
   user-select: none;
 }
 
-#conteneur-selecteur-points label:hover {
+.groupe-couches label:hover {
   border-color: var(--couleur_lien);
 }
 
-#conteneur-selecteur-points label:has(input:checked) {
+.groupe-couches label:has(input:checked) {
   border-color: var(--couleur_lien);
   background: var(--couleur_lien);
   color: white;
 }
 
-#conteneur-selecteur-points label:has(input:focus-visible) {
+.groupe-couches label:has(input:focus-visible) {
   outline: 2px solid var(--couleur_lien);
   outline-offset: 1px;
 }
 
 /* Services OSM indisponibles en vue large */
-#conteneur-selecteur-points label:has(input:disabled) {
+.groupe-couches label:has(input:disabled) {
   opacity: 0.5;
   cursor: default;
 }
 
 /* La case native est masquée mais reste utilisable au clavier */
-#conteneur-selecteur-points input {
+.groupe-couches input {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -198,13 +204,13 @@ html body { /* plus spécifique que bandeau.css, chargé après */
   clip-path: inset(50%);
 }
 
-#conteneur-selecteur-points label>span {
+.groupe-couches label>span {
   display: inline-flex;
   align-items: center;
   gap: 3px;
 }
 
-#conteneur-selecteur-points img {
+.groupe-couches img {
   width: 18px;
   height: 18px;
   margin-left: -5px;
@@ -213,7 +219,7 @@ html body { /* plus spécifique que bandeau.css, chargé après */
   background: white; /* les icônes rouges restent lisibles sur une pilule cochée */
 }
 
-#conteneur-selecteur-points label>span>span {
+.groupe-couches label>span>span {
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -230,9 +236,6 @@ html body { /* plus spécifique que bandeau.css, chargé après */
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-top: 5px;
-  padding: 5px 0;
-  border-top: 1px solid var(--couleur_decoration_titres);
 }
 
 .pilule {

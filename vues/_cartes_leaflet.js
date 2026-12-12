@@ -158,14 +158,31 @@ const coucheItineraires = L.tileLayer(
     storage: ['tilesOverlays', 1], // Pseudo id permettant de mémoriser la sélection
   });
 
+// Sélecteur de couches dont la liste est affichée dans un élément de la page plutôt que sur la carte
+function addSelecteurVolet(map, conteneurId, overlays, selection) {
+  const conteneur = document.getElementById(conteneurId);
+
+  if (conteneur && Object.keys(overlays).length) {
+    const selecteur = new ControlLayersPermanent(null, overlays, {selection});
+
+    selecteur.addTo(map);
+
+    conteneur.appendChild(selecteur.getContainer().querySelector('.leaflet-control-layers-overlays'));
+  }
+}
+
 /**************************************************
  * SÉLECTEUR DE COUCHES OVERLAYS                  *
  * Déclare le sélecteur et le rattache à la carte *
  * Gére la mémorisation des couches sélectionnées *
  **************************************************/
-function addControlOverlays(map, overlays, options = {}) {
-  // Sélecteur de couche
-  new ControlLayersPermanent(null, overlays).addTo(map);
+function addControlOverlays(map, groupes, options = {}) {
+  // La sélection mémorisée est lue avant de créer les sélecteurs : afficher les couches de l'un la réécrit
+  const selection = {...sessionStorage};
+
+  // Un sélecteur par groupe, dont la liste est placée dans le conteneur du même nom
+  for (const [conteneurId, overlays] of Object.entries(groupes))
+    addSelecteurVolet(map, conteneurId, overlays, selection);
 
   // Cluster des points sélectionnés
   const clusterPoints = new ClusterPointsWri(
@@ -196,26 +213,6 @@ function addControlOverlays(map, overlays, options = {}) {
         hide: !sessionStorage.points,
       });
     });
-  }
-
-  // Externalise le sélecteur de points pour les grandes largeurs de fenêtre
-  if (options.externalContainer) {
-    const conteneurSelecteurExterneEl = document.getElementById(options.externalContainer.containerElId),
-      conteneurDeuxiemeSelecteurEl = document.querySelector(':has(>.leaflet-control-layers)')
-      .lastChild.lastChild,
-      selecteursPointsEl = document.querySelector('.leaflet-control-layers-overlays:has(img)');
-
-    if (conteneurSelecteurExterneEl && selecteursPointsEl)
-      ['load', 'resize'].forEach(evtName =>
-        window.addEventListener(evtName, () => {
-          if (window.innerWidth < options.externalContainer.minWindowWidth)
-            conteneurDeuxiemeSelecteurEl.appendChild(selecteursPointsEl);
-          else
-            conteneurSelecteurExterneEl.insertBefore(
-              selecteursPointsEl,
-              conteneurSelecteurExterneEl.firstElementChild
-            );
-        }));
   }
 
   return clusterPoints;

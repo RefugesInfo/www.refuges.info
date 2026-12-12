@@ -26,11 +26,12 @@
         </div>
       <?php } ?>
 
-      <div id="conteneur-selecteur-points"></div>
-      <a href="<?=lien_wiki('legende_carte')?>"><?=_("Légende")?></a>
-
       <?php if (!$est_une_zone) { ?>
         <div id="filtres-points">
+          <!-- Les hébergements et les critères qui les concernent -->
+          <div class="bloc-filtres">
+          <div id="types-hebergements" class="groupe-couches"></div>
+
           <div class="groupe-pilules">
             <label class="pilule" title="<?=_("Eau à proximité (les points d'eau restent affichés)")?>">
               <input type="checkbox" name="critere" value="eau"> <?=_("Eau")?>
@@ -56,6 +57,12 @@
               <input type="range" class="curseur-maximum" min="0" max="40" step="1" value="40" aria-label="<?=_("Nombre de places maximum")?>">
             </div>
           </div>
+          </div>
+
+          <!-- Les autres points -->
+          <div class="bloc-filtres">
+          <div id="types-autres" class="groupe-couches"></div>
+          <a href="<?=lien_wiki('legende_carte')?>"><?=_("Légende")?></a>
 
           <div class="double-curseur" data-critere="altitude" data-unite=" m">
             <div><?=_("Altitude :")?> <output></output></div>
@@ -64,8 +71,12 @@
               <input type="range" class="curseur-maximum" min="0" max="4500" step="100" value="4500" aria-label="<?=_("Altitude maximum")?>">
             </div>
           </div>
+          </div>
         </div>
       <?php } ?>
+
+      <div id="calques" class="groupe-couches"></div>
+      <div id="services-osm" class="groupe-couches"></div>
 
       <?php if (!$polygone || $polygone->id_polygone_type == $config_wri['id_massif']) { ?>
         <details id="panneau-export">

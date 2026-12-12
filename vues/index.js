@@ -248,7 +248,8 @@ else {
     sessionStorage.points = defautSelection.points;
 
   const typesPoints = <?=json_encode($types_points)?>,
-    overlays = {};
+    // Un sélecteur par groupe du volet, dans l'ordre d'affichage
+    groupes = {'types-hebergements': {}, 'types-autres': {}, calques: {}, 'services-osm': {}};
 
   typesPoints.forEach((definitionPoint) => {
     const titre =
@@ -256,7 +257,7 @@ else {
       definitionPoint.nom_traduit;
 
     // Couche invisible sélectionnable permettant de récupérer l'état de la sélection
-    overlays[titre] = L.circle([0, 0], {
+    groupes[definitionPoint.hebergement ? 'types-hebergements' : 'types-autres'][titre] = L.circle([0, 0], {
       stroke: false,
       storage: ['points', definitionPoint.id], // Mémorisation de la sélection
     });
@@ -270,7 +271,7 @@ else {
     };
 
     for (const [name, id] of Object.entries(definitionCouchesPolygones))
-      overlays[name] = new CouchePolygonesWri(
+      groupes.calques[name] = new CouchePolygonesWri(
         'https://<?=$_SERVER["SERVER_NAME"]?>', {
           'type_polygon': id,
           version: <?=$vue->version_features?>,
@@ -291,7 +292,7 @@ else {
     };
 
     for (const [name, definition] of Object.entries(definitionCouchesOverpass))
-      overlays[name] = overPassLayer(definition, {
+      groupes['services-osm'][name] = overPassLayer(definition, {
         overpassApi: '<?=$config_wri["mapKeys"]["overpass"]??""?>',
         iconApi: 'https://<?=$_SERVER["SERVER_NAME"]?>/images/icones/',
         // L'état des couches OverPass n'est pas mémorisé
@@ -299,7 +300,7 @@ else {
   }
 
   // Sélecteur de couches overlays
-  const couche_points = addControlOverlays(map, overlays, {
+  const couche_points = addControlOverlays(map, groupes, {
     filtrePoints: point_retenu,
     vueLarge: true,
     serveurAPI: 'https://<?=$_SERVER["SERVER_NAME"]?>',
@@ -307,13 +308,7 @@ else {
     labels: true,
     clic: true,
     idPolygoneFiltre: polygoneAAfficher ? polygoneAAfficher.id_polygone : 0,
-
-    // Externalise le sélecteur
-    externalContainer: {
-      containerElId: 'conteneur-selecteur-points',
-      minWindowWidth: 0, // toujours dans le volet
-    },
-  }, );
+  });
 
   couche_points.on('redraw', () => compter_points(couche_points));
   map.on('moveend', () => compter_points(couche_points));
@@ -342,12 +337,15 @@ else {
     });
   }
 
-  document.getElementById('filtres-points')?.addEventListener('input', appliquer_criteres);
+  document.getElementById('filtres-points')?.addEventListener('input', (evenement) => {
+    if (evenement.target.name === 'critere' || evenement.target.type === 'range')
+      appliquer_criteres();
+  });
   document.getElementById('reinitialiser-filtres')?.addEventListener('click', () => {
     cases_criteres.forEach((c) => c.checked = c.defaultChecked);
     document.querySelectorAll('#filtres-points input[type="range"]').forEach((c) => c.value = c.defaultValue);
     // Les types de points, reconnaissables à leur icône, sont tous recochés
-    document.querySelectorAll('.leaflet-control-layers-overlays label:has(img) input:not(:checked)')
+    document.querySelectorAll('#types-hebergements input:not(:checked), #types-autres input:not(:checked)')
       .forEach((c) => c.click());
     appliquer_criteres();
   });
