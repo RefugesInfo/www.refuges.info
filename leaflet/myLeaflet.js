@@ -40,6 +40,19 @@ function roundBounds(bounds, decimals) {
   );
 }
 
+/**
+ * Follows the link of a clicked feature:
+ * Ctrl (or Cmd) + click opens a new tab, Shift + click a new window
+ */
+function openLink(url, evt) {
+  if (evt.originalEvent.ctrlKey || evt.originalEvent.metaKey)
+    window.open(url);
+  else if (evt.originalEvent.shiftKey)
+    window.open(url, '_blank', 'popup');
+  else
+    location.href = url;
+}
+
 /*************************************************
  * GeoJson layer from url with bbox & cluster    *
  * Cluster points, not polygons                  *
@@ -174,9 +187,7 @@ class ClusterPointsWri extends GeoJsonAjaxBboxLayer {
 
         // Clicks and cursor
         if (options.clic)
-          layer.on('click', () => {
-            location.href = feature.properties.lien || '/point/' + feature.id;
-          });
+          layer.on('click', (evt) => openLink(feature.properties.lien || '/point/' + feature.id, evt));
         else
           // Removes the mouse pointer on hover
           layer.on('mouseover', (evt) => {
@@ -319,9 +330,7 @@ class CouchePolygonesWri extends GeoJsonAjaxBboxLayer {
             });
           });
 
-          layer.on('click', (evt) => {
-            location.href = '/nav/' + evt.sourceTarget.feature.id;
-          });
+          layer.on('click', (evt) => openLink('/nav/' + evt.sourceTarget.feature.id, evt));
         } else
           // Remove cursor pointer on hover
           layer.on('mouseover', (evt) => {
