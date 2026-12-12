@@ -144,6 +144,75 @@ html body { /* plus spécifique que bandeau.css, chargé après */
   max-width: 100%;
 }
 
+/* Les cases du sélecteur de couches en pilules, au style de celles du formulaire d'ajout de point */
+#conteneur-selecteur-points .leaflet-control-layers-overlays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px 0;
+}
+
 #conteneur-selecteur-points label {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  margin: 0;
+  padding: 0 8px;
+  border: 1.5px solid var(--couleur_decoration_titres);
+  border-radius: 999px;
+  background: var(--couleur_titre);
+  cursor: pointer;
+  user-select: none;
+}
+
+#conteneur-selecteur-points label:hover {
+  border-color: var(--couleur_lien);
+}
+
+#conteneur-selecteur-points label:has(input:checked) {
+  border-color: var(--couleur_lien);
+  background: var(--couleur_lien);
+  color: white;
+}
+
+#conteneur-selecteur-points label:has(input:focus-visible) {
+  outline: 2px solid var(--couleur_lien);
+  outline-offset: 1px;
+}
+
+/* Services OSM indisponibles en vue large */
+#conteneur-selecteur-points label:has(input:disabled) {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* La case native est masquée mais reste utilisable au clavier */
+#conteneur-selecteur-points input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#conteneur-selecteur-points label>span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+#conteneur-selecteur-points img {
+  width: 18px;
+  height: 18px;
+  margin-left: -5px;
+  padding: 1px;
+  border-radius: 5px; /* un cercle rognerait les icônes */
+  background: white; /* les icônes rouges restent lisibles sur une pilule cochée */
+}
+
+#conteneur-selecteur-points label>span>span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
 }
