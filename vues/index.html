@@ -70,22 +70,13 @@
       <?php if (!$polygone || $polygone->id_polygone_type == $config_wri['id_massif']) { ?>
         <details id="panneau-export">
           <summary><?=_("Export")?></summary>
-    <p id="export-carte">
-      <?=_("Export des points refuges.info sélectionnés sur la carte au format")?>
-      <select name="format" onchange="actualiserLienExport()">
-        <option value="gpx"><?=_("gpx (Complet, pour logiciel type osmand, marble, ...)")?></option>
-        <option value="gpx_garmin"><?=_("gpx (compatible basecamp/mapsource/viking/...)")?></option>
-        <option value="gpx_simple"><?=_("gpx simplifié (sans remarques et accès)")?></option>
-        <option value="kml"><?=_("kml (googlearth et plusieurs applications smartphone)")?></option>
-        <option value="gml">Geography Markup Language</option>
-        <option value="csv"><?=_("csv (tableurs)")?></option>
-        <option value="xml"><?=_("xml Spécifique à notre base, exhaustif")?></option>
-        <option value="json">Json</option>
-        <option value="geojson">GeoJson</option>
-      </select>
-      <a title="<?=_("Télécharger le fichier")?>"><?=_("Télécharger")?></a>
-      <?=_("ou")?> <a onclick="copyExportLink()" title="<?=_("Copier le lien dans le clipboard")?>">🔗</a>
-    </p>
+          <p id="liens-export">
+            <?=_("Exporter en :")?>
+            <?php foreach (array('kml', 'gpx') as $format) { ?>
+              <a data-format="<?=$format?>" title="<?=_($config_wri['api_format_points'][$format])?>"><?=strtoupper($format)?></a>
+            <?php } ?>
+          </p>
+          <p id="export-impossible" hidden><?=_("Cochez au moins un type de point")?></p>
         </details>
       <?php } ?>
 

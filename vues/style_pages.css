@@ -337,18 +337,6 @@ a:hover {
   }
 }
 
-#export-carte {
-  /* Par défaut */
-  display: none;
-}
-
-#export-carte a {
-  border: solid var(--couleur_lien);
-  padding: 0 3px;
-  border-radius: 8px;
-  cursor: pointer;
-}
-
 /* Overpass popups */
 .leaflet-popup-content {
   margin: 3px;

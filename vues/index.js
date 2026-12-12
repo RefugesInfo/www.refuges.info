@@ -353,39 +353,35 @@ else {
   });
 }
 
-/*****************
- * LIEN D'EXPORT *
- *****************/
-const exportCarteEl = document.getElementById('export-carte');
+/******************
+ * LIENS D'EXPORT *
+ ******************/
+// Les types cochés dans la zone visible (et le polygone affiché), par l'API
+function actualiser_liens_export() {
+  const types = sessionStorage.points,
+    liens = document.getElementById('liens-export');
 
-// Mise à jour du bouton "exporter" quand la sélection, la vue ou le format change
-function actualiserLienExport() {
-  const bne = map.getBounds()._northEast,
-    bsw = map.getBounds()._southWest,
-    fc = (coord) => Math.floor(coord * 10000) / 10000,
-    cc = (coord) => Math.ceil(coord * 10000) / 10000;
+  if (!liens) // carte d'une zone : pas de points
+    return;
 
-  if (exportCarteEl) {
-    exportCarteEl.children[1].href = '/api/bbox' +
-      '?type_points=' + sessionStorage.points +
-      '&nb_points=all' +
-      (polygoneAAfficher ? '&massif=' + polygoneAAfficher.id_polygone : '') +
-      '&bbox=' + fc(bsw.lng) + ',' + fc(bsw.lat) + ',' + cc(bne.lng) + ',' + cc(bne.lat) +
-      '&format=' + exportCarteEl.firstElementChild.value;
+  liens.hidden = !types;
+  document.getElementById('export-impossible').hidden = !!types; // sans type, l'API exporterait tout
 
-    // Affiche seulement quand il y a quelque chose à exporter
-    exportCarteEl.style.display = sessionStorage.points ? 'block' : 'none';
+  for (const lien of liens.querySelectorAll('a')) {
+    const parametres = new URLSearchParams({
+      bbox: roundBounds(map.getBounds(), 4).toBBoxString(),
+      type_points: types,
+      nb_points: 'all',
+      format: lien.dataset.format,
+    });
+
+    if (polygoneAAfficher)
+      parametres.set('massif', polygoneAAfficher.id_polygone);
+    if (document.documentElement.lang !== 'fr')
+      parametres.set('langue', document.documentElement.lang);
+
+    lien.href = (polygoneAAfficher ? '/api/massif?' : '/api/bbox?') + parametres.toString().replaceAll('%2C', ',');
   }
 }
-map.on('layeradd moveend', actualiserLienExport);
-actualiserLienExport(); // La vue est déjà placée
-
-// Réponse au bouton "exporter"
-function copyExportLink() {
-  if (exportCarteEl) {
-    const lien = exportCarteEl.children[1].href; // celui du bouton "Télécharger"
-
-    navigator.clipboard.writeText(lien)
-      .then(() => alert(<?=json_encode(_("Lien copié dans le presse-papier"))?> + ' :\n\n' + lien));
-  }
-}
+map.on('layeradd layerremove moveend', actualiser_liens_export);
+actualiser_liens_export(); // La vue est déjà placée

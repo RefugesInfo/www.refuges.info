@@ -331,6 +331,11 @@ html body { /* plus spécifique que bandeau.css, chargé après */
 }
 
 /* Menus dépliants en bas du volet */
+#liens-export a {
+  margin-left: 6px;
+  font-weight: bold;
+}
+
 #contenu-volet>* {
   flex-shrink: 0;
 }
