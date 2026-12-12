@@ -66,6 +66,22 @@ Stati: ✅ confermato · ⏳ scelta provvisoria, da confermare · ❌ da evitare
 | lapiaz | lapiaz (campo carreggiato) | | ⏳ | |
 | névé | nevato | | ⏳ | |
 
+## Pagine del sito (wiki, licenza)
+
+| Francese | Italiano | Nota | Stato | Correzione |
+|---|---|---|---|---|
+| page point | pagina di un punto | la pagina intera (scheda, commenti, foto). ❌ *pagina punto* | ⏳ | |
+| fiche point | scheda di un punto | solo la descrizione. ❌ *scheda punto* | ⏳ | |
+| les pages points (prima occorrenza, licenza) | le pagine di rifugi, bivacchi e altri punti | ❌ *le pagine dei punti* senza spiegazione: non si capisce | ⏳ | |
+| contenu soumis à la licence | protetto dal diritto d'autore ed è disponibile con licenza … | non estendere la portata (non « il contenuto del sito ») | ⏳ | |
+
+### Attribuzione (da tradurre sempre)
+
+| Francese | Italiano | Nota | Stato | Correzione |
+|---|---|---|---|---|
+| ©Les contributeurs de Refuges.info | ©I contributori di Refuges.info | ❌ lasciare la dicitura in francese | ✅ | |
+| ©Pascal sur refuges.info | ©Pascal su refuges.info | esempio di attribuzione di un commento o di una foto: si traduce solo « sur » | ✅ | |
+
 ## Regole generali
 
 - I nomi propri e i toponimi restano invariati (*refuge du Carro*, *col de la Vanoise*, *Parc naturel de la Chartreuse*).

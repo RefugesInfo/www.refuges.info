@@ -67,6 +67,29 @@ celle de ses traductions (voir ci-dessous), sans quoi une donnée personnelle re
 - Mécanisme à décider : une table par type avec clé étrangère `ON DELETE CASCADE` (suppression garantie par la
   base) ou une table unique avec purge des orphelins par le script. Voir la discussion du 2026-10-13.
 
+## Qualité de la traduction (toutes langues, surtout pages du wiki et textes du site)
+
+Ces règles viennent de la relecture d'un lecteur italophone et germanophone (décembre 2026).
+
+1. **Traduire le sens, pas les mots.** Un terme interne au site (« page point », « fiche point ») calqué mot à mot
+   (« Punktseite », « pagina dei punti ») est incompréhensible pour un nouveau venu, même s'il est grammatical.
+2. **Dire ce que c'est à la première occurrence**, surtout en tête de page : « les pages sur les refuges, les points
+   d'eau et les autres lieux » plutôt que « les pages points ». Ensuite, un terme court et naturel suffit.
+3. **Se mettre à la place d'un lecteur qui ne connaît ni le site ni le français** : la phrase traduite doit se
+   comprendre seule.
+4. **Aucun mot français resté par habitude** (« Fiche ») : seuls les noms propres et les termes gardés exprès, avec
+   une glose. La mention « ©Les contributeurs de Refuges.info » **se traduit** (forme exacte dans chaque glossaire),
+   y compris entre guillemets ou en gras ; « Refuges.info » reste tel quel.
+5. **Textes juridiques (licence, conditions) : ne ni élargir ni restreindre la portée.** « Les pages des points » ne
+   doit pas devenir « tout le contenu du site » (les forums, les données personnelles et les données OpenStreetMap
+   n'en font pas partie). Ne pas ajouter de clause (« sauf indication contraire ») absente du français : si elle
+   manque, c'est le français qu'il faut corriger.
+6. **Liens externes dans la langue du lecteur** : seule exception à « ne jamais modifier une adresse », les liens
+   Creative Commons `/by-sa/2.0/fr/legalcode.fr` deviennent `/by-sa/2.0/fr/deed.<langue>` (de même
+   `/by-sa/2.0/deed.fr` devient `/by-sa/2.0/deed.<langue>`).
+7. **Relire la grammaire de la langue cible** : accords, déclinaisons, majuscules (noms allemands), et cohérence des
+   pronoms quand on change un terme.
+
 ## Pour corriger / enrichir
 
 Toute correction (terme, tournure, règle) s'ajoute dans le `glossaire-<langue>.md` correspondant, section

@@ -76,6 +76,20 @@ Les toponymes restent en français : *col de Pré Lang*, *pas de la Coche*, *com
 | livre d'or, cahier de cabane, livre de cabane | guestbook | toujours *guestbook*, jamais *hut book* | ✅ |
 | Tous à Poêle | Tous à Poêle | nom d'association, conservé | ✅ |
 
+## Pages du site (wiki, licence)
+
+| Français | Anglais | Note | Statut |
+|---|---|---|---|
+| les pages points (première occurrence, licence) | pages about huts, water points and other places | rejeté : *point pages* sans explication (acceptable ensuite) | ⏳ |
+| contenu soumis à la licence | protected by copyright and available under the … licence | ne pas élargir la portée (pas « the content of the site ») | ⏳ |
+
+### Attribution (toujours traduite)
+
+| Français | Anglais | Note | Statut |
+|---|---|---|---|
+| ©Les contributeurs de Refuges.info | ©The contributors of Refuges.info | rejeté : mention laissée en français (décision de sly, 2026-12-12) | ✅ |
+| ©Pascal sur refuges.info | ©Pascal on refuges.info | exemple d'attribution d'un commentaire ou d'une photo : seul « sur » se traduit | ✅ |
+
 ## Mot générique désignant le bâtiment de la fiche
 
 Le type de la fiche est fourni au traducteur. En français, un mot court (« refuge », « cabane ») désigne souvent

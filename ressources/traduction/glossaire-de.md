@@ -40,7 +40,7 @@ Status : ✅ bestätigt · ⏳ vorläufige Wahl, zu bestätigen · ❌ zu vermei
 
 | Französisch | Deutsch | Hinweis | Status | Korrektur |
 |---|---|---|---|---|
-| fiche | Seite (Hüttenseite) | die Beschreibungsseite eines Punktes | ⏳ | |
+| fiche | Seite (Hüttenseite) | in Kommentaren und Hüttenbeschreibungen ; im Wiki siehe « Seiten der Website » | ⏳ | |
 | commentaire | Kommentar | | ✅ | |
 | modérateur, modération | Moderator, Moderation | | ✅ | |
 | gardien, gardienne | Hüttenwart, Hüttenwartin | auch Hüttenwirt bei bewirtschafteten Hütten | ⏳ | |
@@ -79,6 +79,22 @@ Status : ✅ bestätigt · ⏳ vorläufige Wahl, zu bestätigen · ❌ zu vermei
 | mairie | Gemeindeverwaltung, Rathaus | | ⏳ | |
 | randonneur | Wanderer | | ✅ | |
 | non potable / potable | kein Trinkwasser / Trinkwasser | | ✅ | |
+
+## Seiten der Website (Wiki, Lizenz)
+
+| Französisch | Deutsch | Hinweis | Status | Korrektur |
+|---|---|---|---|---|
+| page point | Seite eines Punktes | die ganze Seite (Beschreibung, Kommentare, Fotos). ❌ *Punktseite* (unverständliche Lehnübersetzung) | ⏳ | |
+| fiche point | Steckbrief eines Punktes | nur die Beschreibung. ❌ *Punktseite (Fiche)* | ⏳ | |
+| les pages points (erstes Vorkommen, Lizenz) | die Seiten zu Hütten, Wasserstellen und anderen Punkten | sagen, was gemeint ist | ⏳ | |
+| contenu soumis à la licence | urheberrechtlich geschützt und unter der Lizenz … | Geltungsbereich nicht erweitern (nicht « der Inhalt der Website ») | ⏳ | |
+
+### Namensnennung (immer übersetzen)
+
+| Französisch | Deutsch | Hinweis | Status | Korrektur |
+|---|---|---|---|---|
+| ©Les contributeurs de Refuges.info | ©Die Mitwirkenden von Refuges.info | ❌ französisch stehen lassen ; ❌ *Beitragende* (ein einziges Wort : *Mitwirkende*) | ✅ | |
+| ©Pascal sur refuges.info | ©Pascal auf refuges.info | Beispiel für Kommentar oder Foto: nur « sur » wird übersetzt | ✅ | |
 
 ## Allgemeine Regeln
 

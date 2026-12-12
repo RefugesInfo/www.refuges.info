@@ -69,6 +69,20 @@ Estados: ✅ confirmado · ⏳ elección provisional, por confirmar · ❌ por e
 | lapiaz | lapiaz | | ✅ | |
 | estive | pastos de verano / puerto | | ⏳ | |
 
+## Páginas del sitio (wiki, licencia)
+
+| Francés | Español | Nota | Estado | Corrección |
+|---|---|---|---|---|
+| les pages points (primera mención, licencia) | las páginas de refugios, cabañas y otros puntos | ❌ *las páginas de los puntos* sin explicación: no se entiende | ⏳ | |
+| contenu soumis à la licence | protegido por derechos de autor y disponible bajo la licencia … | no ampliar el alcance (no « el contenido del sitio ») | ⏳ | |
+
+### Atribución (traducir siempre)
+
+| Francés | Español | Nota | Estado | Corrección |
+|---|---|---|---|---|
+| ©Les contributeurs de Refuges.info | ©Los colaboradores de Refuges.info | ❌ dejar la mención en francés | ✅ | |
+| ©Pascal sur refuges.info | ©Pascal en refuges.info | ejemplo de atribución de un comentario o una foto: solo se traduce « sur » | ✅ | |
+
 ## Reglas generales
 
 - Los nombres propios y topónimos no se cambian (*refuge du Carro*, *Parc naturel de la Chartreuse*). En España se respetan los nombres locales (*Refugio de Góriz*, *Cabaña de la Rinconada*).
