@@ -347,6 +347,14 @@ else {
     // Les types de points, reconnaissables à leur icône, sont tous recochés
     document.querySelectorAll('#types-hebergements input:not(:checked), #types-autres input:not(:checked)')
       .forEach((c) => c.click());
+    // Massifs, régions, itinéraires et services OpenStreetMap sont tous décochés
+    document.querySelectorAll('#calques input:checked, #services-osm input:checked').forEach((c) => {
+      const desactivee = c.disabled; // service coché puis carte dézoomée : la case ne répond plus au clic
+
+      c.disabled = false;
+      c.click();
+      c.disabled = desactivee;
+    });
     appliquer_criteres();
   });
 }
