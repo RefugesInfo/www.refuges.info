@@ -1,28 +1,37 @@
-/* global couchesDeFond, coucheItineraires, clusterPOI, positionMemoryArray, positionMemoryControl, controlesComuns */
-
 // Initialisation de la carte
 const map = L.map('carte-point');
 
-// Couches tuilées
-const tileLayers = couchesDeFond(<?=json_encode($config_wri["mapKeys"])?>);
-
-// Chargement du fond de carte actif
-positionMemoryControl(map);
-(tileLayers[decodeURI(positionMemoryArray[3])] || Object.values(tileLayers)[0]).addTo(map);
-
-// Points refuges.info
-clusterPOI('https://<?=$_SERVER["SERVER_NAME"]?>', '<?=$vue->version_features?>').addTo(map);
-
-// Contrôles
 controlesComuns(map).forEach((control) => control.addTo(map));
 
-L.control.layers(tileLayers, {
-  [<?=json_encode(_("Itinéraires"))?>]: coucheItineraires,
-}).addTo(map);
+// Couches de fond
+const tileLayers = couchesDeFond(<?=json_encode($config_wri['mapKeys'])?>),
+  fondDecarteActif = tileLayers[decodeURI(positionStorageArray[3])] || // Dernière couche affichée
+  Object.values(tileLayers)[0]; // Par défaut, première couche déclarée
 
-// Marqueur de position de cabane
+fondDecarteActif.addTo(map);
+
+// Sélecteur de couches de fond
+L.control.layers(
+  tileLayers, {
+    '<?=_("Itinéraires")?>': coucheItineraires,
+  },
+).addTo(map);
+
+// Enregistre la position et la couche de base courantes
+positionStorageControl(map);
+
+// Cluster des points de tous les types
+const clusterPoints = new ClusterPointsWri(
+  'https://<?=$_SERVER["SERVER_NAME"]?>', {
+    typePoints: 'all',
+  }, {
+    labels: true,
+  }
+).addTo(map);
+
+// Marqueur de position du point
 const marqueur = L.marker(
-  ['<?=$vue->point->latitude?>', '<?=$vue->point->longitude?>'], {
+  [<?=$vue->point->latitude?>, '<?=$vue->point->longitude?>'], {
     icon: L.icon({
       iconUrl: '/images/cadre.svg',
       iconSize: [32, 44],
@@ -31,5 +40,5 @@ const marqueur = L.marker(
   }
 ).addTo(map);
 
-// Lance le chargement de la carte
+// Position de la carte
 map.setView(marqueur.getLatLng(), 15);

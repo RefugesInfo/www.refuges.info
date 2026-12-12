@@ -1,5 +1,10 @@
 <?php
 // Editeur de massifs
+/* TODO BUG
+Ne réaffiche pas le nouveau polygone quand on clique « Enregistrer et rester »
+La modif est enregistrée mais l'extraction du polygone à afficher
+à lieu avant le traitement des données post contenant le nouveau polygone.
+*/
 
 if (!est_moderateur()) {
   $vue->type="page_simple";
@@ -33,7 +38,6 @@ if(!empty($controlleur->url_decoupee[1])) {
 }
 
 // Récupère les soumissions du formulaire de modification de paramètres de massifs
-//TODO BUG ne réaffiche pas quand les champs sont modifiés
 if (est_moderateur() and !empty($_POST))
   edit_info_polygone();
 

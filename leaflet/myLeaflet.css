@@ -9,13 +9,15 @@
   color: black;
 }
 
-/* Inhibe l'affichage du pavé coordonnées quand il n'y a rien dedans */
+/* Do not display a layer control that has no options */
+.leaflet-control-layers:not(:has(label)),
+/* Prevents the coordinate panel from being displayed when it contains no data */
 .leaflet-control-coordinates:has(span:empty) {
   display: none;
 }
 
-/* VECTORLAYERS */
-/* Etiquettes icones et polygones */
+/* VECTOR LAYERS */
+/* Icon labels and polygons */
 .leaflet-tooltip {
   top: -18px;
   left: 12px;
@@ -31,17 +33,4 @@
 
 .leaflet-control-layers-overlays img {
   width: 16px;
-}
-
-/* Overpass popups */
-.leaflet-popup-content {
-  margin: 3px;
-}
-
-.leaflet-popup-content table {
-  border-spacing: 0 !important;
-}
-
-.leaflet-popup-content>div>a {
-  display: none;
 }

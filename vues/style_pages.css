@@ -325,17 +325,6 @@ a:hover {
   margin-top: 10px;
 }
 
-#export-carte {
-  display: none; /* Par défaut */
-}
-
-#export-carte a {
-  border: solid var(--couleur_lien);
-  padding: 0 3px;
-  border-radius: 8px;
-  cursor: pointer;
-}
-
 @media screen and (min-width: 1200px) {
   .tablo {
     display: table-cell;
@@ -346,6 +335,31 @@ a:hover {
     width: 750px;
     margin-right: 15px;
   }
+}
+
+#export-carte {
+  /* Par défaut */
+  display: none;
+}
+
+#export-carte a {
+  border: solid var(--couleur_lien);
+  padding: 0 3px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* Overpass popups */
+.leaflet-popup-content {
+  margin: 3px;
+}
+
+.leaflet-popup-content table {
+  border-spacing: 0 !important;
+}
+
+.leaflet-popup-content>div>a {
+  display: none;
 }
 
 /*==================================================================*/
@@ -514,12 +528,36 @@ a img {
 /* Carte de l'accueil */
 #carte-accueil {
   margin-top: 5px;
-  max-width: 750px; /* Ne pas spécifier de width permet de cadrer à la place disponible en tenant compte de l'ascenseur */
-  max-height: 90vh; /* Evite d'avoir une carte recouvrant l'écran et empêchant de récupérer le scrool */
-  aspect-ratio: 4/3; /* La carte prendra le meilleur des précédents */
+  max-height: 90vh;
+  /* Evite d'avoir une carte recouvrant l'écran et empêchant de récupérer le scrool */
+  aspect-ratio: 4/3;
+  /* La carte prendra le meilleur des précédents */
+}
+
+.texte-tout-petit {
+  text-align: center;
+}
+
+/* Mobile vertical */
+@media (max-aspect-ratio: 2/3) {
+  .carte {
+    width: 100%;
+  }
+}
+
+/* Mobile horizontal */
+@media (min-aspect-ratio: 3/2) {
+  .carte {
+    height: 100%;
+  }
 }
 
 /* Sélecteur externe au delà d'une certaine largeur de fenêtre */
+#conteneur-selecteur-points {
+  /* Réservation de l'espace pendant le chargment de la page */
+  min-width: 188px;
+}
+
 @media screen and (max-width: 799.99px) {
   #conteneur-selecteur-points {
     display: none;
@@ -533,20 +571,6 @@ a img {
 
 #conteneur-selecteur-points label {
   display: block;
-}
-
-/* N'affiche pas un layer control qui n'a pas de choix */
-#carte-accueil .leaflet-control-layers:not(:has(label)) {
-  display: none;
-}
-
-.accueil-switcher {
-  float: right !important;
-  background-color: var(--couleur_titre) !important;
-}
-
-.accueil-switcher:not(.myol-button-selected) button {
-  opacity: 0.5;
 }
 
 /* Carte NAV présentation mobile verticale */

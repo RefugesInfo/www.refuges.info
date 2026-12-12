@@ -1,7 +1,4 @@
-/* global couchesDeFond, clusterPOI, positionMemoryControl, positionMemoryArray, controlesComuns */
-
 // Utilitaire de saisie des boutons du formulaire
-/* eslint-disable-next-line no-unused-vars */
 function afficheEtSet(el, affiche, valeur) {
   document.getElementById(el).style.visibility = affiche;
   document.getElementById(el).value = valeur;
@@ -22,17 +19,15 @@ document.querySelectorAll('form#form_point .booleen input[type=radio]').forEach(
   radio.addEventListener('change', marquePilulesCochees);
 });
 
-// Initialisation de la carte
+/***********************
+ * GESTION DE LA CARTE *
+ ***********************/
 const map = L.map('carte-saisie');
-
+ 
 // Couches tuilées
 const tileLayers = couchesDeFond(<?=json_encode($config_wri["mapKeys"])?>);
-
 // Chargement du fond de carte actif
-(tileLayers[decodeURI(positionMemoryArray[3])] || Object.values(tileLayers)[0]).addTo(map);
-
-// Points refuges.info
-clusterPOI('https://<?=$_SERVER["SERVER_NAME"]?>', '<?=$vue->version_features?>').addTo(map);
+(tileLayers[decodeURI(positionStorageArray[3])] || Object.values(tileLayers)[0]).addTo(map);
 
 // Contrôles
 controlesComuns(map).forEach((control) => control.addTo(map));
@@ -40,17 +35,32 @@ L.control.layers(tileLayers).addTo(map);
 
 // Initialisation de la position de la carte
 <?php if(empty($vue->point->id_point)) { ?>
-  map.setView([positionMemoryArray[1], positionMemoryArray[2]], 15);
+  map.setView(
+    [positionStorageArray[1], positionStorageArray[2]],
+    positionStorageArray[0]
+  );
 <?php } else { ?>
   map.setView([<?=$vue->point->latitude?>,<?=$vue->point->longitude?>], 12);
 <?php } ?>
 
 // Mémorisation des glissements de la carte
-positionMemoryControl(map);
+positionStorageControl(map);
 
-// Marqueur déplaçable d'édition de position de cabane
+/*********************
+ * COUCHE DES POINTS *
+ *********************/
+ 
+// Cluster des points de tous les types
+const clusterPoints = new ClusterPointsWri(
+  'https://<?=$_SERVER["SERVER_NAME"]?>', {
+    typePoints: 'all',
+   }
+).addTo(map);
+ 
+/***********************
+ * GESTION DU MARQUEUR *
+ ***********************/
 const champsPositionEls = document.querySelectorAll('#champs-position input'),
-  //TODO no click, no cursor
   marqueur = L.marker(
     map.getCenter(), {
       icon: L.icon({
@@ -63,20 +73,25 @@ const champsPositionEls = document.querySelectorAll('#champs-position input'),
     }
   ).addTo(map);
 
+// Changement de curseur au survol du marqueur
+marqueur.on('mouseover', (evt) => {
+  evt.target.getElement().style.cursor = 'move';
+});
+
 function deplacerMarqueur(ll) {
   marqueur.setLatLng(ll);
 
-  champsPositionEls[1].value = Math.round(ll.lng * 100000) / 100000;
-  champsPositionEls[2].value = Math.round(ll.lat * 100000) / 100000;
+  champsPositionEls[1].value =  ll.lng .toFixed(5);
+  champsPositionEls[2].value =  ll.lat .toFixed(5);
 
   champsPositionEls[0].value =
     '{"type":"Point","coordinates":[' +
-    champsPositionEls[1].value + ',' + champsPositionEls[2].value +
+      champsPositionEls[1].value + ',' + 
+      champsPositionEls[2].value +
     ']}';
 }
 
 // Réponse aux changement de champs input
-/* eslint-disable-next-line no-unused-vars */
 function champPositionChange() {
   deplacerMarqueur(L.latLng(champsPositionEls[2].value, champsPositionEls[1].value));
   map.panTo(marqueur.getLatLng());

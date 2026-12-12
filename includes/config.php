@@ -60,10 +60,8 @@ $config_wri['correspondance_type_icone'] = [
 // On paramètre le numéro du forum qui contient les topics de discussion sur les fiches des points
 $config_wri['forum_refuges']=4;
 
-// Paramètrage des cartes vignettes des fiches de points
-$config_wri['chemin_ol']=$config_wri['racine_projet'].'myol/dist/';
+// Paramètrage des cartes
 $config_wri['chemin_leaflet']=$config_wri['racine_projet'].'leaflet/';
-$config_wri['url_chemin_ol']='/myol/dist/';
 $config_wri['url_chemin_leaflet']='/leaflet/';
 
 // En version opérationnelle, deviendra www.refuges.info, mais permet aux zones de dev sur d'autres domaine d'être plus dynamique. Si cette variable n'est pas définie on utilise du vide.
@@ -108,8 +106,6 @@ $config_wri['id_zone']=11; // jmb : grandes zones, alpes, pyrenees, massif centr
 $config_wri['id_zone_reglementee']=12; // sly 2020 : réserves natuelles, réserves biologique, parcs nationaux.
 $config_wri['id_region_naturelle']=20;
 $config_wri['id_departement']=10;
-
-$config_wri['bbox_page_accueil']='-1.75,41.4,11,49.2';
 
 // C'est clair que c'est bizarre de mettre ces ids en dur, mais à certain endroits c'est bien pratique voire dur de faire autrement qu'interroger le bon id directement
 $config_wri['id_passage_delicat']=3;

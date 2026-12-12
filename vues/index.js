@@ -1,156 +1,173 @@
-/* global couchesIconesWRI, WriPOILayer, WriPolygonLayer, couchesDeFond, couchesOverpass,
- coucheItineraires, controlesComuns, positionMemoryControl, positionMemoryArray */
+/**********************
+ * CARTE ET CONTROLES *
+ **********************/
+const map = L.map('carte-accueil');
 
-const map = L.map('carte-accueil'),
-  tileLayers = couchesDeFond(<?=json_encode($config_wri["mapKeys"])?>),
-  overlays = {},
-  vectorCluster = L.markerClusterGroup({
-    spiderfyOnMaxZoom: true, // Overlapping markers will spiderfy when clicked
-    showCoverageOnHover: false, // Optional: hides the cluster bounds polygon
-    maxClusterRadius: 30, // Less clusters
-  });
+controlesComuns(map).forEach((control) => control.addTo(map)); // Autres controles
 
-// Libellés affichés des couches (traduits par le serveur). L'identité d'une couche reste son nom français : c'est lui qui est
-// mémorisé dans sessionStorage et cherché dans couchesIconesWRI ; on repasse donc du libellé affiché à ce nom (identite).
-const libelles = <?=json_encode($vue->libelles_couches)?>,
-  identite = Object.fromEntries(Object.entries(libelles).map(([fr, traduit]) => [traduit, fr])),
-  libelle = (nom) => libelles[nom] || nom;
+/*******************
+ * COUCHES DE FOND *
+ *******************/
+const tileLayers = couchesDeFond(<?=json_encode($config_wri['mapKeys'])?>),
+  fondDecarteActif = tileLayers[decodeURI(positionStorageArray[3])] || // Dernière couche affichée
+  Object.values(tileLayers)[0]; // Par défaut, première couche déclarée
 
-// Couches refuges.info de la page 
-if (typeof sessionStorage.checkedLayers !== 'string')
-  sessionStorage.checkedLayers =
-  localStorage.checkedLayers ||
-  'Cabane non gardée,Refuge gardé,Gîte d\'étape';
+fondDecarteActif.addTo(map);
 
-// Chargement du fond de carte actif
-(tileLayers[decodeURI(positionMemoryArray[3])] || Object.values(tileLayers)[0]).addTo(map);
+// Sélecteur de couches de fond
+new ControlLayersPermanent(
+  tileLayers, {
+    '<?=_("Itinéraires")?>': coucheItineraires,
+  },
+).addTo(map);
 
-// points WRI
-for (const [nom, args] of Object.entries(couchesIconesWRI)) {
-  const icone = '<img src="/images/icones/' + args[1] + '.svg"/> ' + libelle(nom), // Libellé de la ligne sélecteur
-    layer = new WriPOILayer('https://<?=$_SERVER["SERVER_NAME"]?>', args[0], '<?=$vue->version_features?>'); // Couche affichable
+// Enregistre la position et la couche de base courantes
+positionStorageControl(map);
 
-  // Il est nécéssaire de grouper les points de chaque couche pour pouvoir les sélectionner indépendament
-  overlays[icone] = L.featureGroup.subGroup(vectorCluster).addLayer(layer);
+/********************************************
+ * POSITION DE LA CARTE ET POLYGONE AFFICHÉ *
+ ********************************************/
+const polygoneAAfficher = <?=json_encode($vue->polygone ?? null)?>;
 
-  // Affiche la couche au lancement de la page au cas où sa sélection serait mémorisée
-  if (sessionStorage.checkedLayers.search(nom) !== -1) {
-    // On affiche la couche sur la carte pour que le L.control.layers la considère comme cochée
-    overlays[icone].addTo(map);
+if (polygoneAAfficher) {
+  // Dessine le contour du polygone et centre la carte dessus
+  const polygonLayer = JSON.parse(polygoneAAfficher.geometrie_geojson),
+    massifLayer = L.polygon(
+      flipLonLatRecursive(polygonLayer.coordinates), {
+        fill: false,
+      });
 
-    // Quand les données sont chargées, on rafraîchit l'affichage du cluster
-    layer.on('load', (evt) => {
-      vectorCluster.removeLayer(evt.target);
-      vectorCluster.addLayer(evt.target);
-      addRemoveOverlay(); // Mémorise les couches et recalcule le lien export
+  massifLayer.addTo(map);
+  map.fitBounds(massifLayer.getBounds());
+} else
+  // Place la carte au dernier emplacement visualisé
+  map.setView(
+    [positionStorageArray[1], positionStorageArray[2]],
+    positionStorageArray[0],
+  );
+
+/************************
+ * COUCHES VECTORIELLES *
+ ************************/
+// CAS DE LA CARTE D'UNE REGION (/nav/id_zone)
+if (polygoneAAfficher && polygoneAAfficher.id_polygone_type === 11) {
+  new CouchePolygonesWri(
+    'https://<?=$_SERVER["SERVER_NAME"]?>', {
+      'type_polygon': 1, // Les polygones de massifs
+      intersection: polygoneAAfficher.id_polygone, // Les massifs concernés
+      version: <?=$vue->version_features?>,
+    }, { // On affiche les massifs
+      labels: true,
+      clic: true,
+      featureStyle: {
+        fillOpacity: 0.5, // Un peu plus visibles que sur les autres cartes car il n'y a que ça
+      },
+    }).addTo(map);
+}
+
+// CARTE NORMALE (/) OU PAGE D'UN MASSIF (/nav/id_de_massif)
+else {
+  // Restaure l'affichage minimum des points du massif
+  if (polygoneAAfficher && polygoneAAfficher.id_polygone_type === 1)
+    sessionStorage.points = defautSelection.points;
+
+  const typesPoints = <?=json_encode($types_points)?>,
+    overlays = {};
+
+  typesPoints.forEach((definitionPoint) => {
+    const titre =
+      '<img src="/images/icones/' + definitionPoint.icone + '.svg"> ' +
+      definitionPoint.nom_traduit;
+
+    // Couche invisible sélectionnable permettant de récupérer l'état de la sélection
+    overlays[titre] = L.circle([0, 0], {
+      stroke: false,
+      storage: ['points', definitionPoint.id], // Mémorisation de la sélection
     });
-  }
-}
-
-// Polygones WRI
-const argsPolygones = [
-  'https://<?=$_SERVER["SERVER_NAME"]?>',
-  '<?=$vue->version_features?>', {
-    labels: true,
-    click: true,
-  }
-];
-overlays[libelle('Régions')] = new WriPolygonLayer(11, ...argsPolygones);
-overlays[libelle('Massifs')] = new WriPolygonLayer(1, ...argsPolygones);
-
-// Couche externe d'itinéraires
-overlays[libelle('Itinéraires')] = coucheItineraires;
-
-// Restitution de ces 3 couches si elles sont mémorisése
-for (const [affiche, layer] of Object.entries(overlays))
-  if (sessionStorage.checkedLayers.search(identite[affiche] || affiche) !== -1) 
-    layer.addTo(map);
-
-// Couches OSM OverPass
-for (const [nom, query] of Object.entries(couchesOverpass))
-  overlays['OSM ' + nom] = new L.OverPassLayer({
-    endPoint: <?=json_encode($config_wri['mapKeys']['overpass'] ?? 'https://overpass-api.de/api/')?>,
-    query: '(nwr' + query + '({{bbox}}););out center;',
-    markerIcon: L.icon({
-      iconUrl: 'https://<?=$_SERVER["SERVER_NAME"]?>/images/icones/' + nom.replaceAll('ô', 'o').replaceAll(/[^a-z]/gu, '') + '.svg',
-      iconSize: [24, 24],
-      iconAnchor: [12, 12],
-    }),
-    minZoom: 12,
-    minZoomIndicatorEnabled: false,
   });
 
-vectorCluster.addTo(map);
+  if (!polygoneAAfficher) {
+    // Couches polygones
+    const definitionCouchesPolygones = {
+      '<?=_("Massifs")?>': 1,
+      '<?=_("Régions")?>': 11,
+    };
 
-// Controles
-L.control.layers(tileLayers).addTo(map);
-L.control.layers(null, overlays).addTo(map);
-controlesComuns(map).forEach((control) => control.addTo(map));
-positionMemoryControl(map);
+    for (const [name, id] of Object.entries(definitionCouchesPolygones))
+      overlays[name] = new CouchePolygonesWri(
+        'https://<?=$_SERVER["SERVER_NAME"]?>', {
+          'type_polygon': id,
+          version: <?=$vue->version_features?>,
+        }, {
+          labels: true,
+          clic: true,
+          storage: ['polygones', id],
+        });
 
-// Externalise le sélecteur de points pour les grandes largeurs de fenêtre
-['load', 'resize'].forEach(evtName =>
-  window.addEventListener(evtName, () => {
-    const conteneurSelecteurExterneEl = document.getElementById('conteneur-selecteur-points'),
-      conteneurDeuxiemeSelecteurEl = document.querySelector(':has(>.leaflet-control-layers)').lastChild.lastChild,
-      selecteursPointsEl = document.querySelector('.leaflet-control-layers-overlays:has(img)');
+    // Couches OSM OverPass
+    const definitionCouchesOverpass = {
+      'OSM <?=_("hôtel")?>': 'hotel:["tourism"~"hotel|guest_house|chalet|hostel|apartment"]',
+      'OSM <?=_("camping")?>': 'camping:["tourism"="camp_site"]',
+      'OSM <?=_("point d\'eau")?>': 'point d\'eau:["natural"="spring"]({{bbox}});nwr["amenity"="drinking_water"]',
+      'OSM <?=_("ravitaillement")?>': 'ravitaillement:["shop"~"supermarket|convenience"]',
+      'OSM <?=_("parking")?>': 'parking:["amenity"="parking"]["access"!="private"]',
+      'OSM <?=_("bus")?>': 'bus:["highway"="bus_stop"]',
+    };
 
-    if (window.innerWidth < 800)
-      conteneurDeuxiemeSelecteurEl.appendChild(selecteursPointsEl);
-    else
-      conteneurSelecteurExterneEl.insertBefore(selecteursPointsEl, conteneurSelecteurExterneEl.firstElementChild);
-  }));
+    for (const [name, definition] of Object.entries(definitionCouchesOverpass))
+      overlays[name] = overPassLayer(definition, {
+        overpassApi: '<?=$config_wri["mapKeys"]["overpass"]??""?>',
+        iconApi: 'https://<?=$_SERVER["SERVER_NAME"]?>/images/icones/',
+        // L'état des couches OverPass n'est pas mémorisé
+      });
+  }
 
-// Lance le chargement de la carte
-map.setView([positionMemoryArray[1], positionMemoryArray[2]], positionMemoryArray[0]);
+  // Sélecteur de couches overlays
+  addControlOverlays(map, overlays, {
+    serveurAPI: 'https://<?=$_SERVER["SERVER_NAME"]?>',
+    version: <?=$vue->version_features?>,
+    labels: true,
+    clic: true,
+    idPolygoneFiltre: polygoneAAfficher ? polygoneAAfficher.id_polygone : 0,
 
-// Calcul du lien d'export
-const overlaySelectors = document.querySelectorAll('.leaflet-control-layers-overlays input'), // Lien d'export de la carte
-  exportCarteEl = document.getElementById('export-carte');
-
-/* eslint-disable-next-line no-unused-vars */
-function copyExportLink() {
-  navigator.clipboard.writeText(exportCarteEl.lastChild.href)
-    .then(() => alert(<?=json_encode(_("Lien d'exportation copié dans le presse-papier :"))?> + '\n\n' +
-      exportCarteEl.lastChild.href));
+    // Externalise le sélecteur
+    externalContainer: {
+      containerElId: 'conteneur-selecteur-points',
+      minWindowWidth: 800,
+    },
+  }, );
 }
 
-// Mémorisation des couches de points et l'export
-function addRemoveOverlay() {
-  const bne = map.getBounds()._northEast,
+/*****************
+ * LIEN D'EXPORT *
+ *****************/
+const exportCarteEl = document.getElementById('export-carte');
+
+// Mise à jour du bouton "exporter" quand la sélection change
+map.on('layeradd moveend', (evt) => {
+  const map = evt.target,
+    bne = map.getBounds()._northEast,
     bsw = map.getBounds()._southWest,
     fc = (coord) => Math.floor(coord * 10000) / 10000,
-    cc = (coord) => Math.ceil(coord * 10000) / 10000,
-    checkedLayersNames = [],
-    checkedLayersTypes = [];
+    cc = (coord) => Math.ceil(coord * 10000) / 10000;
 
-  // Calcul des couches sélectionnées
-  for (const lsInputEl of overlaySelectors) {
-    const affiche = lsInputEl.parentElement.lastChild.innerText.trim(),
-      nom = identite[affiche] || affiche; // identité (nom français) du libellé affiché
+  if (exportCarteEl) {
+    exportCarteEl.children[1].href = '/api/bbox' +
+      '?type_points=' + sessionStorage.points +
+      '&nb_points=all' +
+      (polygoneAAfficher ? '&massif=' + polygoneAAfficher.id_polygone : '') +
+      '&bbox=' + fc(bsw.lng) + ',' + fc(bsw.lat) + ',' + cc(bne.lng) + ',' + cc(bne.lat) +
+      '&format=' + exportCarteEl.firstElementChild.value;
 
-    if (lsInputEl.checked) {
-      checkedLayersNames.push(nom);
-
-      if (typeof couchesIconesWRI[nom] === 'object')
-        checkedLayersTypes.push(couchesIconesWRI[nom][0]);
-    }
+    // Affiche seulement quand il y a quelque chose à exporter
+    exportCarteEl.style.display = sessionStorage.points ? 'block' : 'none';
   }
+});
 
-  // Mémorise dans la mémoire de l'explorateur
-  localStorage.checkedLayers =
-    sessionStorage.checkedLayers = checkedLayersNames.join(',');
-
-  exportCarteEl.children[1].href = '/api/bbox' +
-    '?type_points=' + checkedLayersTypes.join(',') +
-    '&nb_points=all' +
-    '&bbox=' + fc(bsw.lng) + ',' + fc(bsw.lat) + ',' + cc(bne.lng) + ',' + cc(bne.lat) +
-    '&format=' + exportCarteEl.firstElementChild.value;
-
-  // Affiche seulement quand il y a quelque chose à exporter
-  exportCarteEl.style.display = checkedLayersTypes.length ? 'block' : 'none';
+// Réponse au bouton "exporter"
+function copyExportLink() {
+  if (exportCarteEl)
+    navigator.clipboard.writeText(exportCarteEl.lastChild.href)
+    .then(() => alert('<?=json_encode(_("Lien copié dans le presse-papier"))?> :\n\n' +
+      exportCarteEl.lastChild.href));
 }
-
-map.on('overlayadd', () => addRemoveOverlay()); // Also for init
-map.on('overlayremove', () => addRemoveOverlay());
-map.on('moveend', () => addRemoveOverlay()); // For zoom & shifts

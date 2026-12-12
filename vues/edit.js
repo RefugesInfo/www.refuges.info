@@ -1,38 +1,29 @@
 // Initialisation de la carte
 const map = L.map('carte-edit', {
-    pmIgnore: false,
+    pmIgnore: false, // Prise en compte de toutes les couches vectorielles par l'éditeur Geoman
   }),
   tileLayers = couchesDeFond(<?=json_encode($config_wri["mapKeys"])?>),
   polygoneId = <?=$vue->polygone->id_polygone??0?>,
   editJsonEl = document.getElementById('edit-json'), // Champ d'édition du geoJson
   exportPolygonEl = document.getElementById('export-polygon'); // Lien d'export dans la page
 
-// Couche de massifs en fond pour servir de base au snapping
-new WriPolygonLayer(
-  1, // Seulement les massifs
-  'https://<?=$_SERVER["SERVER_NAME"]?>',
-  '<?=$vue->version_features?>', {
-    bbox: true, // Pour ne pas ralentir le snapping
-    pmIgnore: true, // Pour qu'ils ne soient pas modifiables
-    snapIgnore: false, // Pour que les polygones en édition puisse coller aux contours de massifs
-  }
-).addTo(map);
-
 // Contrôles
 controlesComuns(map).forEach((control) => control.addTo(map));
 L.control.layers(tileLayers, ).addTo(map);
 map.doubleClickZoom.disable();
+
 new ControlPolygonsUpload({
-  title: 'Importer un fichier',
+  title: '<?=_("Importer un fichier")?>',
 }).addTo(map);
-positionMemoryControl(map);
+
+positionStorageControl(map);
 
 // Chargement du fond de carte actif
-(tileLayers[decodeURI(positionMemoryArray[3])] ||
+(tileLayers[decodeURI(positionStorageArray[3])] ||
   Object.values(tileLayers)[0] // La première par défaut
 ).addTo(map);
 
-// Sélecteur de polygone à éditer
+// Affiche le polygone à éditer
 if (editJsonEl.value) {
   const polygonesAEditer = L.geoJson(JSON.parse(editJsonEl.value)); //.addTo(map);
 
@@ -42,8 +33,21 @@ if (editJsonEl.value) {
   map.fitBounds(polygonesAEditer.getBounds());
 } else {
   // Ou positionne la carte par défaut sur la dernière position utilisée
-  map.setView([positionMemoryArray[1], positionMemoryArray[2]], positionMemoryArray[0]);
+  map.setView(
+    [positionStorageArray[1], positionStorageArray[2]],
+    positionStorageArray[0],
+  );
 }
+
+// Couche de massifs en fond pour servir de base au snapping
+new CouchePolygonesWri(
+  'https://<?=$_SERVER["SERVER_NAME"]?>', {
+    'type_polygon': 1, // Massifs
+    version: <?=$vue->version_features?>,
+  }, { // On affiche les massifs
+    pmIgnore: true, // Pour qu'ils ne soient pas modifiables
+    snapIgnore: false, // Pour que les polygones en édition puisse coller aux contours de massifs
+  }).addTo(map);
 
 // Editeur
 map.pm.addControls({
@@ -63,7 +67,6 @@ map.pm.setGlobalOptions({
   snappable: true,
   allowSelfIntersection: false,
 });
-
 
 // Restitue le geoJson édité
 function layerChanged() {
@@ -99,8 +102,7 @@ map.on('layeradd', (evt) => {
 });
 map.on('pm:remove', layerChanged); // A la suppression du polygone
 
-
-// Changement de format d'export
+// Sélecteur de format d'export
 function formatChange() { // Réponse au changement d'état de l'input select
   exportPolygonEl.lastElementChild.href = '/api/polygones' +
     '?massif=' + polygoneId +

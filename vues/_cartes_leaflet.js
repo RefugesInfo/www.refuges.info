@@ -1,22 +1,31 @@
-/* global WriPOILayer, IGNTileLayer, MarkerCompass */
-/* eslint-disable-next-line no-unused-vars */
-/* global positionMemoryArray:writable */
+/*************************************************
+ * Ce fichier contient les paramètrages et       *
+ * fonctions communes aux cartes de refuges.info *
+ *************************************************/
 
-/*********************************************************************************
- * Ce fichier contient les paramètrages spécifiques et visibles sur refuges.info *
- *********************************************************************************/
+/**********************************
+ * POSITION ET COUCHES PAR DÉFAUT *
+ **********************************/
+const defautSelection = {
+  position: '5/46/5', // Zoom/lat/lon/baselayer
+  points: '7,9,10', // Cabanes, ...
+  polygones: '1', // Massifs, ...
+  tilesOverlays: '', // Itinéraires
+};
+
+for (const [nom, defaut] of Object.entries(defautSelection))
+  if (typeof sessionStorage[nom] === 'undefined') // Mémoire en cours de session
+    // En début de session, on repart de la position de la dernière session
+    sessionStorage[nom] = typeof localStorage[nom] === 'string' ? localStorage[nom] :
+    // S'il n'y a aucune donnée enregistrée
+    defaut;
+
+// Pour usage au cours de la durée de vie de la page.
+positionStorageArray = sessionStorage.position.split('/');
 
 /*****************************************
- * Position et couche de fond par défaut *
+ * CONTRÔLES COMMUNS À TOUTES LES CARTES *
  *****************************************/
-localStorage.positionMemory ||= '5/46.5/5'; // S'il n'y a aucune donnée enregistrée
-sessionStorage.positionMemory ||= localStorage.positionMemory; // En début de session, on repart de la dernière position
-positionMemoryArray = sessionStorage.positionMemory.split('/'); // Pour usage au cours de la durée de vie de la page.
-
-/*****************************************
- * Contrôles communs à toutes les cartes *
- *****************************************/
-/* eslint-disable-next-line no-unused-vars */
 function controlesComuns(map) {
   // Prevent Leaflet on Chrome from focusing the map when using a Control
   map.getContainer().focus({
@@ -47,12 +56,13 @@ function controlesComuns(map) {
   ];
 }
 
-/**************************
- * Définition des couches *
- **************************/
-/* eslint-disable-next-line no-unused-vars */
+/*******************
+ * COUCHES TUILÉES *
+ *******************/
 function couchesDeFond(layerKeys) {
   return {
+    //TODO traduire les titres
+
     // Cartes libres
     OpenHikingMap: L.tileLayer(
       'https://tile.openmaps.fr/openhikingmap/{z}/{x}/{y}.png', {
@@ -61,7 +71,7 @@ function couchesDeFond(layerKeys) {
           '<a href="https://openmaps.fr/map-legend/openhikingmap-legend.html">Légende</a>',
       }),
     'AlpineQuest Topo': L.tileLayer(
-      '/proxy/aq-topo/?x={x}&y={y}&z={z}', {
+      'https://www.refuges.info/proxy/aq-topo/?x={x}&y={y}&z={z}', {
         maxZoom: 16,
         attribution: '<a href="https://alpinequest.net">AlpineQuest</a> | ' +
           '<a href="https://www.openstreetmap.org/copyright">OSM</a> | ' +
@@ -140,46 +150,67 @@ function couchesDeFond(layerKeys) {
   };
 }
 
-const couchesIconesWRI = {
-    'Cabane non gardée': [7, 'cabane'],
-    'Refuge gardé': [10, 'cabane_red'],
-    'Gîte d\'étape': [9, 'cabane_green'],
-    'Abri naturel': [29, 'abri-naturel'],
-    'Point d\'eau': [23, 'pointdeau'],
-    'Passage délicat': [3, 'triangle_a33.10'],
-    'Bâtiment à investiguer': [28, 'cabane_white_black_a63'],
-  },
-
-  /* eslint-disable-next-line no-unused-vars */
-  couchesOverpass = {
-    'hôtel': '["tourism"~"hotel|guest_house|chalet|hostel|apartment"]',
-    'camping': '["tourism"="camp_site"]',
-    'point d\'eau': '["natural"="spring"]({{bbox}});nwr["amenity"="drinking_water"]',
-    'ravitaillement': '["shop"~"supermarket|convenience"]',
-    'parking': '["amenity"="parking"]["access"!="private"]',
-    'bus': '["highway"="bus_stop"]',
-  },
-
-  /* eslint-disable-next-line no-unused-vars */
-  coucheItineraires = L.tileLayer(
-    'https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png', {
-      maxZoom: 18,
-      //TODO BUG ne s'affiche pas sur Espagne, photo maxar & photo Google
-    });
-
-// Cluster contenant tous les types de points
-/* eslint-disable-next-line no-unused-vars */
-function clusterPOI(serveurAPI, versionFeatures) {
-  const cluster = L.markerClusterGroup({
-    spiderfyOnMaxZoom: true, // Overlapping markers will spiderfy when clicked
-    maxClusterRadius: 30, // Less clusters
+// Couches overlays sélectionnables
+const coucheItineraires = L.tileLayer(
+  'https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png', {
+    pane: 'overlayPane', // Permet l'affichage au dessus des baseLayers
+    maxZoom: 18,
+    storage: ['tilesOverlays', 1], // Pseudo id permettant de mémoriser la sélection
   });
 
-  for (const entry of Object.entries(couchesIconesWRI))
-    // On crée les couches pour chaque type de point
-    new WriPOILayer(serveurAPI, entry[1][0], versionFeatures)
-    // Attente de la fin de réception pour l'intégrer au cluster
-    .on('load', (evt) => cluster.addLayer(evt.target));
+/**************************************************
+ * SÉLECTEUR DE COUCHES OVERLAYS                  *
+ * Déclare le sélecteur et le rattache à la carte *
+ * Gére la mémorisation des couches sélectionnées *
+ **************************************************/
+function addControlOverlays(map, overlays, options = {}) {
+  // Sélecteur de couche
+  new ControlLayersPermanent(null, overlays).addTo(map);
 
-  return cluster;
+  // Cluster des points sélectionnés
+  const clusterPoints = new ClusterPointsWri(
+    options.serveurAPI, {
+      typePoints: sessionStorage.points, // Paramètre à mofifier dynamiquement
+      massif: options.idPolygoneFiltre, // Si /nav/<n° massif>
+    }, {
+      hide: !sessionStorage.points, // N'appelle pas ajax s'il n'y a pas de sélection
+      labels: true,
+      clic: true,
+    }
+  ).addTo(map);
+
+  // Les <inputs> du sélecteur d'overlays
+  const inputEls = document.querySelectorAll('.leaflet-control-layers-overlays input[type=checkbox]');
+
+  // Insére un listener dans tous les contrôles du sélecteur d'overlays
+  for (const elInput of inputEls) {
+    elInput.addEventListener('change', () => {
+      // Recharge la couche points
+      clusterPoints.fetchData(null, {
+        'type_points': sessionStorage.points,
+      }, {
+        hide: !sessionStorage.points,
+      });
+    });
+  }
+
+  // Externalise le sélecteur de points pour les grandes largeurs de fenêtre
+  if (options.externalContainer) {
+    const conteneurSelecteurExterneEl = document.getElementById(options.externalContainer.containerElId),
+      conteneurDeuxiemeSelecteurEl = document.querySelector(':has(>.leaflet-control-layers)')
+      .lastChild.lastChild,
+      selecteursPointsEl = document.querySelector('.leaflet-control-layers-overlays:has(img)');
+
+    if (conteneurSelecteurExterneEl && selecteursPointsEl)
+      ['load', 'resize'].forEach(evtName =>
+        window.addEventListener(evtName, () => {
+          if (window.innerWidth < options.externalContainer.minWindowWidth)
+            conteneurDeuxiemeSelecteurEl.appendChild(selecteursPointsEl);
+          else
+            conteneurSelecteurExterneEl.insertBefore(
+              selecteursPointsEl,
+              conteneurSelecteurExterneEl.firstElementChild
+            );
+        }));
+  }
 }
