@@ -51,12 +51,18 @@ function rabattre_volet(rabattu) {
   placer_presentation();
 }
 
-// La présentation reste lisible sur petit écran, où le volet est le plus souvent rabattu
+// Sur petit écran, où le volet est le plus souvent rabattu, la présentation est un message d'accueil :
+// posée sur la carte à la première visite seulement, elle disparaît dès qu'on la réduit
+let message_a_montrer = presentation && !localStorage.presentation_vue && localStorage.presentation_reduite !== 'oui';
+
+if (presentation)
+  localStorage.presentation_vue = 'oui';
+
 function placer_presentation() {
   if (!presentation)
     return;
 
-  if (petit_ecran.matches && volet.classList.contains('rabattu'))
+  if (message_a_montrer && petit_ecran.matches && volet.classList.contains('rabattu'))
     presentation_flottante.appendChild(presentation);
   else
     document.getElementById('contenu-volet').prepend(presentation);
@@ -72,7 +78,14 @@ rabat_volet.addEventListener('click', () => {
 
 if (presentation) {
   presentation.open = localStorage.presentation_reduite !== 'oui';
-  presentation.addEventListener('toggle', () => localStorage.presentation_reduite = presentation.open ? 'non' : 'oui');
+  presentation.addEventListener('toggle', () => {
+    localStorage.presentation_reduite = presentation.open ? 'non' : 'oui';
+
+    if (!presentation.open) {
+      message_a_montrer = false;
+      placer_presentation();
+    }
+  });
 }
 
 // Enregistre la position et la couche de base courantes
