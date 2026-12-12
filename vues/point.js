@@ -26,6 +26,7 @@ const clusterPoints = new ClusterPointsWri(
     typePoints: 'all',
   }, {
     labels: true,
+    clic: true,
   }
 ).addTo(map);
 
