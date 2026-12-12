@@ -525,52 +525,8 @@ a img {
   color: black;
 }
 
-/* Carte de l'accueil */
-#carte-accueil {
-  margin-top: 5px;
-  max-height: 90vh;
-  /* Evite d'avoir une carte recouvrant l'écran et empêchant de récupérer le scrool */
-  aspect-ratio: 4/3;
-  /* La carte prendra le meilleur des précédents */
-}
-
 .texte-tout-petit {
   text-align: center;
-}
-
-/* Mobile vertical */
-@media (max-aspect-ratio: 2/3) {
-  .carte {
-    width: 100%;
-  }
-}
-
-/* Mobile horizontal */
-@media (min-aspect-ratio: 3/2) {
-  .carte {
-    height: 100%;
-  }
-}
-
-/* Sélecteur externe au delà d'une certaine largeur de fenêtre */
-#conteneur-selecteur-points {
-  /* Réservation de l'espace pendant le chargment de la page */
-  min-width: 188px;
-}
-
-@media screen and (max-width: 799.99px) {
-  #conteneur-selecteur-points {
-    display: none;
-  }
-}
-
-#conteneur-selecteur-points {
-  float: left;
-  margin: 5px;
-}
-
-#conteneur-selecteur-points label {
-  display: block;
 }
 
 /* Carte NAV présentation mobile verticale */

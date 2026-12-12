@@ -1,9 +1,7 @@
 /**********************
  * CARTE ET CONTROLES *
  **********************/
-const map = L.map('carte-accueil');
-
-controlesComuns(map).forEach((control) => control.addTo(map)); // Autres controles
+const map = L.map('carte-accueil', {zoomControl: false});
 
 /*******************
  * COUCHES DE FOND *
@@ -20,6 +18,22 @@ new ControlLayersPermanent(
     '<?=_("Itinéraires")?>': coucheItineraires,
   },
 ).addTo(map);
+
+// Tous les contrôles sont à droite, sous le sélecteur de fonds : la gauche est au volet
+L.control.zoom({position: 'topright'}).addTo(map);
+controlesComuns(map).forEach((control) => {
+  control.setPosition(control.getPosition().replace('left', 'right'));
+  control.addTo(map);
+});
+
+// Le volet est placé dans la carte pour rester visible en plein écran, sans lui transmettre ses événements
+const volet = document.getElementById('volet-carte');
+
+map.getContainer().appendChild(volet);
+L.DomEvent.disableClickPropagation(volet);
+L.DomEvent.disableScrollPropagation(volet);
+['mousedown', 'touchstart', 'pointerdown', 'dblclick', 'contextmenu', 'keydown'].forEach((evenement) =>
+  volet.addEventListener(evenement, (e) => e.stopPropagation()));
 
 // Enregistre la position et la couche de base courantes
 positionStorageControl(map);
@@ -133,7 +147,7 @@ else {
     // Externalise le sélecteur
     externalContainer: {
       containerElId: 'conteneur-selecteur-points',
-      minWindowWidth: 800,
+      minWindowWidth: 0, // toujours dans le volet
     },
   }, );
 }

@@ -8,12 +8,14 @@ Le code javascript est dans /vues/*.js
 Les variables sont passées dans l'objet $vue->...
 *******************************************************************************/
 
-require_once ("nouvelle.php");
+require_once ("point.php");
+require_once ("wiki.php");
 require_once ("polygone.php");
 require_once ("meta_donnee.php");
 require_once ("leaflet_libs.php");
 add_lib('overpass/dist/OverPassLayer.bundle.js', 'chemin_leaflet');
 add_lib('overpass/dist/OverPassLayer.css', 'chemin_leaflet');
+add_lib('index.css');
 
 // Tables servant à la construction du sélecteur de couches
 $types_points = [];
@@ -34,21 +36,6 @@ $types_polygones = [[
 ]];
 
 $vue->titre = _('Carte et informations sur les refuges, cabanes et abris de montagne');
-$vue->stat = stat_site ();
-
-// Préparation de la liste des photos et commentaires récent(e)s
-$conditions_nouveaux_commentaires = new stdclass();
-$conditions_nouveaux_commentaires->limite=$config_wri['defaut_max_commentaires_recents'];
-$conditions_nouveaux_commentaires->avec_infos_point=True;
-$conditions_nouveaux_commentaires->ordre="date_creation DESC";
-$vue->nouveaux_commentaires=infos_commentaires($conditions_nouveaux_commentaires);
-
-
-$conditions_nouveaux_points = new stdclass();
-$conditions_nouveaux_points->limite=$config_wri['defaut_max_ajouts_recents'];
-$conditions_nouveaux_points->ordre="date_creation DESC";
-$vue->nouveaux_points=infos_points($conditions_nouveaux_points);
-
 $vue->type="index";
 
 // Cas de la visualisation d'un polygone (/nav)

@@ -1,0 +1,66 @@
+/* Accueil et cartes des polygones (/nav) : bandeau en haut, la carte occupe tout le reste de la fenêtre */
+html body { /* plus spécifique que bandeau.css, chargé après */
+  height: 100vh;
+  height: 100dvh;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+}
+
+#scrolable {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#scrolable .basdepage {
+  display: none;
+}
+
+#conteneur-carte {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+#carte-accueil {
+  flex: 1;
+}
+
+/* Volet collé au bord gauche de la carte */
+#volet-carte {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 270px;
+  max-width: calc(100% - 28px);
+  z-index: 1100; /* au-dessus des contrôles Leaflet (1000), qu'il peut recouvrir sur petit écran */
+  cursor: auto;
+}
+
+#contenu-volet {
+  box-sizing: border-box;
+  height: 100%;
+  overflow-y: auto;
+  padding: 6px;
+  border-right: 2px solid var(--couleur_decoration_titres);
+  background-color: var(--couleur_fond);
+  color: var(--couleur_texte);
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.3);
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: left;
+}
+
+#contenu-volet h3 {
+  margin: 0 0 4px;
+}
+
+#contenu-volet select {
+  max-width: 100%;
+}
+
+#conteneur-selecteur-points label {
+  display: block;
+}
