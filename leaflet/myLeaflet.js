@@ -72,11 +72,15 @@ class GeoJsonAjaxBboxLayer extends L.MarkerClusterGroup {
       ...params,
       bbox: roundBounds(this._map.getBounds(), 5).toBBoxString(),
     });
+    const viewParams = this._viewParams?.(this._map.getZoom()) || {}; // Not kept for the next call
     this._opt = {
       ...this._opt,
       ...options,
     };
-    const uri = this._url + '?' + new URLSearchParams(this._par).toString();
+    const uri = this._url + '?' + new URLSearchParams({
+      ...this._par,
+      ...viewParams,
+    }).toString();
 
     this._abort?.abort(); // A pending request is obsolete
     this._abort = new AbortController();
@@ -108,6 +112,7 @@ class GeoJsonAjaxBboxLayer extends L.MarkerClusterGroup {
       const vectorLayer = new L.GeoJSON(null, this._opt);
 
       vectorLayer.addData(this._json);
+      this._arrange?.(vectorLayer.getLayers()); // Before adding: moving them is then free
       this.addLayer(vectorLayer);
     }
     this.fire('redraw');
@@ -120,7 +125,7 @@ class GeoJsonAjaxBboxLayer extends L.MarkerClusterGroup {
     this._map = map;
     this.fetchData(); // Do it once at init
 
-    map.on('dragend zoomend', () => this.fetchData()); // Refresh the layer for each map movement
+    map.on('moveend', () => this.fetchData()); // Refresh the layer for each map movement, including setView
   }
 }
 
@@ -132,6 +137,8 @@ class GeoJsonAjaxBboxLayer extends L.MarkerClusterGroup {
  *   Layer options:                                     *
  *     labels (boolean): displays the point name        *
  *     clic (boolean): redirects to the point's page    *
+ *     overview (boolean): server side clusters at low  *
+ *       zooms, overlapping icons moved apart at high   *
  *   ...options for GeoJsonAjaxBboxLayer                *
  ********************************************************/
 class ClusterPointsWri extends GeoJsonAjaxBboxLayer {
@@ -141,9 +148,22 @@ class ClusterPointsWri extends GeoJsonAjaxBboxLayer {
       'type_points': params.typePoints,
       massif: params.massif,
       version: params.version,
+      cache: params.cache,
       langue: document.documentElement.lang === 'fr' ? '' : document.documentElement.lang,
     }, {
+      ...(options.overview ? {
+        disableClusteringAtZoom: ClusterPointsWri.zoomIcons,
+        // A marker may already stand for many points (server cluster): add them up
+        iconCreateFunction: (cluster) => ClusterPointsWri.bubble(
+          cluster.getAllChildMarkers().reduce((total, marker) => total + (marker.options.pointsCount || 1), 0)),
+      } : {}),
+
       onEachFeature: (feature, layer) => {
+        if (feature.properties.cluster) {
+          layer.on('click', (evt) => layer._map.setView(evt.latlng, layer._map.getZoom() + 2));
+          return;
+        }
+
         // Labels
         if (options.labels)
           layer.bindTooltip(
@@ -166,6 +186,11 @@ class ClusterPointsWri extends GeoJsonAjaxBboxLayer {
 
       // Icons
       pointToLayer: (feature, latlng) =>
+        feature.properties.cluster ?
+        L.marker(latlng, {
+          icon: ClusterPointsWri.bubble(Number(feature.properties.cluster)),
+          pointsCount: Number(feature.properties.cluster),
+        }) :
         L.marker(latlng, {
           icon: L.icon({
             iconUrl: host + '/images/icones/' + feature.properties.type.icone + '.svg',
@@ -177,7 +202,85 @@ class ClusterPointsWri extends GeoJsonAjaxBboxLayer {
       ...options,
     });
   }
+
+  // Same look as the clusters made by the browser
+  static bubble(count) {
+    return L.divIcon({
+      html: '<div><span>' + count + '</span></div>',
+      className: 'marker-cluster marker-cluster-' + (count < 10 ? 'small' : count < 100 ? 'medium' : 'large'),
+      iconSize: [40, 40],
+    });
+  }
+
+  // Server side clusters, in 40 pixel squares
+  _viewParams(zoom) {
+    if (this._opt.overview && zoom <= ClusterPointsWri.zoomServerClusters)
+      return {
+        cluster: (360 / 2 ** Math.round(zoom) * 40 / 256).toFixed(3),
+      };
+  }
+
+  // Overlapping icons push each other by a few pixels, without going too far from their real position
+  _arrange(markers) {
+    const zoom = this._map.getZoom(),
+      spacing = 20, // pixels: closer icons are moved apart
+      maxShift = 40; // pixels, from the real position
+
+    if (!this._opt.overview || zoom < ClusterPointsWri.zoomIcons)
+      return;
+
+    const icons = markers.map((marker) => ({
+      marker,
+      origin: this._map.project(marker.getLatLng(), zoom),
+    }));
+    icons.sort((a, b) => a.origin.y - b.origin.y || a.origin.x - b.origin.x);
+    icons.forEach((icon) => icon.position = icon.origin.clone());
+
+    for (let pass = 0, moved = true; pass < 30 && moved; pass++) {
+      const grid = new Map(); // To only compare the icons of neighbouring cells
+      moved = false;
+
+      icons.forEach((icon, rank) => {
+        const column = Math.floor(icon.position.x / spacing),
+          row = Math.floor(icon.position.y / spacing);
+
+        for (let x = column - 1; x <= column + 1; x++)
+          for (let y = row - 1; y <= row + 1; y++)
+            for (const neighbour of grid.get(x + ':' + y) || []) {
+              let gap = icon.position.subtract(neighbour.position),
+                distance = Math.hypot(gap.x, gap.y);
+
+              if (distance >= spacing - 0.5)
+                continue;
+
+              if (distance < 0.01) { // Same place: arbitrary but reproducible direction
+                gap = L.point(Math.cos(rank * 2.4), Math.sin(rank * 2.4));
+                distance = 1;
+              }
+              const push = gap.multiplyBy((spacing - Math.min(distance, spacing)) / 2 / distance);
+              icon.position = icon.position.add(push);
+              neighbour.position = neighbour.position.subtract(push);
+              moved = true;
+            }
+
+        const key = column + ':' + row;
+        grid.has(key) ? grid.get(key).push(icon) : grid.set(key, [icon]);
+      });
+
+      for (const icon of icons) {
+        const shift = icon.position.subtract(icon.origin),
+          distance = Math.hypot(shift.x, shift.y);
+
+        if (distance > maxShift)
+          icon.position = icon.origin.add(shift.multiplyBy(maxShift / distance));
+      }
+    }
+
+    icons.forEach(({marker, position}) => marker.setLatLng(this._map.unproject(position, zoom)));
+  }
 }
+ClusterPointsWri.zoomServerClusters = 8; // Up to this zoom, the API sends clusters instead of points
+ClusterPointsWri.zoomIcons = 11; // From this zoom, every point has its own icon
 
 /*************************************************************
  * refuges.info polygon vector layer (mountain ranges, areas) *

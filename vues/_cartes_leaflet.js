@@ -172,7 +172,10 @@ function addControlOverlays(map, overlays, options = {}) {
     options.serveurAPI, {
       typePoints: sessionStorage.points, // Paramètre à mofifier dynamiquement
       massif: options.idPolygoneFiltre, // Si /nav/<n° massif>
+      version: options.version,
+      cache: 7 * 24 * 3600, // Gardé par le navigateur tant que la version des données ne change pas
     }, {
+      overview: options.vueLarge,
       hide: !sessionStorage.points, // N'appelle pas ajax s'il n'y a pas de sélection
       labels: true,
       clic: true,

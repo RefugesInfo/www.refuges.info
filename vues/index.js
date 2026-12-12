@@ -136,7 +136,8 @@ function point_retenu(element) {
     couvertures = complements.couvertures?.valeur,
     mur = complements.manque_un_mur?.valeur;
 
-  if (!cases_criteres.length)
+  // Les regroupements du serveur ne portent pas les critères : en vue large, les bulles sont indicatives
+  if (!cases_criteres.length || point.cluster)
     return true;
 
   return dans_les_bornes(point.coord?.alt ?? null, limites.altitude) &&
@@ -172,7 +173,8 @@ function compter_points(couche) {
     return;
 
   const vue = map.getBounds(),
-    nombre = couche.getLayers().filter((marqueur) => vue.contains(marqueur.getLatLng())).length;
+    nombre = couche.getLayers().filter((marqueur) => vue.contains(marqueur.getLatLng()))
+      .reduce((total, marqueur) => total + (marqueur.options.pointsCount || 1), 0);
 
   compteur_points.textContent = (nombre > 1 ? textes.points_affiches : textes.un_point_affiche).replace('%s', nombre);
 }
@@ -273,6 +275,7 @@ else {
   // Sélecteur de couches overlays
   const couche_points = addControlOverlays(map, overlays, {
     filtrePoints: point_retenu,
+    vueLarge: true,
     serveurAPI: 'https://<?=$_SERVER["SERVER_NAME"]?>',
     version: <?=$vue->version_features?>,
     labels: true,
