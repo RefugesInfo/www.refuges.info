@@ -1,10 +1,5 @@
 <?php
 // Editeur de massifs
-/* TODO BUG
-Ne réaffiche pas le nouveau polygone quand on clique « Enregistrer et rester »
-La modif est enregistrée mais l'extraction du polygone à afficher
-à lieu avant le traitement des données post contenant le nouveau polygone.
-*/
 
 if (!est_moderateur()) {
   $vue->type="page_simple";
@@ -17,6 +12,13 @@ require_once ("polygone.php");
 require_once ("leaflet_libs.php");
 add_lib('geoman/leaflet-geoman.js', 'chemin_leaflet');
 add_lib('geoman/leaflet-geoman.css', 'chemin_leaflet');
+
+// Enregistre le formulaire puis recharge la page, pour afficher le polygone et la version des données à jour
+if (!empty($_POST['enregistrer'])) {
+  $id_cree = edit_info_polygone(); // Renvoie l'id d'un nouveau polygone, rien pour une modification
+  header('Location: '.url_langue('/edit/'.(int)($id_cree ?: $_POST['id_polygone'])), true, 303);
+  exit();
+}
 
 // Récupération des informations du polygone à éditer
 if(!empty($controlleur->url_decoupee[1])) {
@@ -36,9 +38,5 @@ if(!empty($controlleur->url_decoupee[1])) {
     ]);
   }
 }
-
-// Récupère les soumissions du formulaire de modification de paramètres de massifs
-if (est_moderateur() and !empty($_POST))
-  edit_info_polygone();
 
 $vue->liste_type_polygone = liste_type_polygone();
