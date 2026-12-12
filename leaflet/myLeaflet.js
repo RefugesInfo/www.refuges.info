@@ -291,7 +291,7 @@ class ClusterPointsWri extends GeoJsonAjaxBboxLayer {
   }
 }
 ClusterPointsWri.zoomServerClusters = 8; // Up to this zoom, the API sends clusters instead of points
-ClusterPointsWri.zoomIcons = 11; // From this zoom, every point has its own icon
+ClusterPointsWri.zoomIcons = 13; // From this zoom, every point has its own icon
 
 /*************************************************************
  * refuges.info polygon vector layer (mountain ranges, areas) *
