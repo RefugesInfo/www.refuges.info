@@ -1,45 +1,33 @@
-// Initialisation de la carte
-const map = L.map('carte-point');
+<?php if (!empty($vue->carte)) {
+  include(fichier_vue('_volet_carte.js')); ?>
 
-controlesComuns(map).forEach((control) => control.addTo(map));
+const position_fiche = [<?=(float)$vue->point->latitude?>, <?=(float)$vue->point->longitude?>];
 
-// Couches de fond
-const tileLayers = couchesDeFond(<?=json_encode($config_wri['mapKeys'])?>),
-  fondDecarteActif = tileLayers[decodeURI(positionStorageArray[3])] || // Dernière couche affichée
-  Object.values(tileLayers)[0]; // Par défaut, première couche déclarée
+carte_avec_volet('carte-point', {
+  volet_toujours_rabattu: true,
+  fiche: {id: <?=(int)$vue->point->id_point?>, position: position_fiche},
+  placer_vue: (map) => {
+    // Le point consulté : son icône et son nom, entourés d'un cadre
+    L.marker(position_fiche, {
+      icon: L.icon({
+        iconUrl: <?=json_encode($config_wri['url_chemin_icones'].$vue->icone_point.'.svg')?>,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
+      }),
+      interactive: false,
+      zIndexOffset: 1000,
+    }).bindTooltip(<?=json_encode($vue->nom_debut_majuscule)?>, {permanent: true, direction: 'center'}).addTo(map);
 
-fondDecarteActif.addTo(map);
+    L.marker(position_fiche, {
+      icon: L.icon({
+        iconUrl: '/images/cadre.svg',
+        iconSize: [32, 44],
+        iconAnchor: [16, 22],
+      }),
+      interactive: false,
+    }).addTo(map);
 
-// Sélecteur de couches de fond
-L.control.layers(
-  tileLayers, {
-    '<?=_("Itinéraires")?>': coucheItineraires,
+    map.setView(position_fiche, 15);
   },
-).addTo(map);
-
-// Enregistre la position et la couche de base courantes
-positionStorageControl(map);
-
-// Cluster des points de tous les types
-const clusterPoints = new ClusterPointsWri(
-  'https://<?=$_SERVER["SERVER_NAME"]?>', {
-    typePoints: 'all',
-  }, {
-    labels: true,
-    clic: true,
-  }
-).addTo(map);
-
-// Marqueur de position du point
-const marqueur = L.marker(
-  [<?=$vue->point->latitude?>, '<?=$vue->point->longitude?>'], {
-    icon: L.icon({
-      iconUrl: '/images/cadre.svg',
-      iconSize: [32, 44],
-      iconAnchor: [16, 22],
-    }),
-  }
-).addTo(map);
-
-// Position de la carte
-map.setView(marqueur.getLatLng(), 15);
+});
+<?php } ?>

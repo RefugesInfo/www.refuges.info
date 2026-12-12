@@ -12,19 +12,8 @@ require_once ("point.php");
 require_once ("wiki.php");
 require_once ("polygone.php");
 require_once ("meta_donnee.php");
-require_once ("leaflet_libs.php");
+require_once ("volet_carte.php");
 add_lib('index.css');
-
-// Tables servant à la construction du sélecteur de couches
-$types_points = [];
-foreach (types_point_affichables() as $pt) {
-  $types_points[] = [
-    'id' => $pt->id_point_type,
-    'hebergement' => in_array($pt->id_point_type, $config_wri['tout_type_refuge']),
-    'nom_traduit' => _($pt->nom_type),
-    'icone' => $config_wri['correspondance_type_icone'][replace_url($pt->nom_type)] ?? 'a63',
-  ];
-}
 
 $types_polygones = [[
   'id' => 1,

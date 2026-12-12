@@ -62,6 +62,7 @@
     if (!empty($vue->carte)) { ?>
       <div id="container-carte-point">
         <div id="carte-point"></div>
+        <?php include(fichier_vue('_volet_carte.html')); ?>
         <div class="noprint texte-tout-petit"><?=_("Cliquer sur un cluster pour dissocier les points proches.")?></div>
       </div>
     <?php } ?>

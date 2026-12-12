@@ -8,7 +8,7 @@ require_once ("point.php");
 require_once ("utilisateur.php");
 require_once ("mise_en_forme_texte.php");
 require_once ("SwisstopoConverter.php");
-require_once ("leaflet_libs.php");
+require_once ("volet_carte.php");
 
 $condition = new stdClass();
 
@@ -148,6 +148,7 @@ else // le point est valide
 
     /*** affichage de la carte ***/
     $vue->carte=true;
+    $vue->icone_point = choix_icone($point);
   }
 
   /***********  détermination si le point se situe dans une réserve naturelle / zone réglementée *******/
