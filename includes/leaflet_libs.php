@@ -25,3 +25,9 @@ add_lib('geocoder/Control.Geocoder.js', 'chemin_leaflet');
 add_lib('myLeaflet.css', 'chemin_leaflet');
 add_lib('myLeaflet.js', 'chemin_leaflet');
 add_lib('_cartes_leaflet.js');
+
+// Textes traduits pour les scripts des cartes, qui sont des fichiers statiques : la page les leur transmet (_pied.html)
+$vue->textes_cartes = array(
+  'recherche' => _("Ville, village, ..."),
+  'aucun_resultat' => _("Aucun résultat"),
+);

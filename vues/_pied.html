@@ -13,6 +13,10 @@
   <!-- Fin de zone scrolable -->
 </div>
 
+<?php if (isset($vue->textes_cartes)) { ?>
+  <script>const textes_cartes = <?=json_encode($vue->textes_cartes)?>;</script>
+<?php } ?>
+
 <?php
 // Pour accélérer le chargement initial de la page,
 // on inclue ici les librairies qui ne sont appelées que quand la page est chargée.

@@ -48,6 +48,8 @@ function controlesComuns(map) {
 
     new L.Control.Geocoder({
       position: 'topleft',
+      placeholder: textes_cartes.recherche, // La recherche porte sur des lieux, pas sur les points du site
+      errorMessage: textes_cartes.aucun_resultat,
     }),
 
     new L.Control.Gps({
