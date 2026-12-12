@@ -332,10 +332,9 @@ else {
  *****************/
 const exportCarteEl = document.getElementById('export-carte');
 
-// Mise à jour du bouton "exporter" quand la sélection change
-map.on('layeradd moveend', (evt) => {
-  const map = evt.target,
-    bne = map.getBounds()._northEast,
+// Mise à jour du bouton "exporter" quand la sélection, la vue ou le format change
+function actualiserLienExport() {
+  const bne = map.getBounds()._northEast,
     bsw = map.getBounds()._southWest,
     fc = (coord) => Math.floor(coord * 10000) / 10000,
     cc = (coord) => Math.ceil(coord * 10000) / 10000;
@@ -351,12 +350,16 @@ map.on('layeradd moveend', (evt) => {
     // Affiche seulement quand il y a quelque chose à exporter
     exportCarteEl.style.display = sessionStorage.points ? 'block' : 'none';
   }
-});
+}
+map.on('layeradd moveend', actualiserLienExport);
+actualiserLienExport(); // La vue est déjà placée
 
 // Réponse au bouton "exporter"
 function copyExportLink() {
-  if (exportCarteEl)
-    navigator.clipboard.writeText(exportCarteEl.lastChild.href)
-    .then(() => alert('<?=json_encode(_("Lien copié dans le presse-papier"))?> :\n\n' +
-      exportCarteEl.lastChild.href));
+  if (exportCarteEl) {
+    const lien = exportCarteEl.children[1].href; // celui du bouton "Télécharger"
+
+    navigator.clipboard.writeText(lien)
+      .then(() => alert(<?=json_encode(_("Lien copié dans le presse-papier"))?> + ' :\n\n' + lien));
+  }
 }

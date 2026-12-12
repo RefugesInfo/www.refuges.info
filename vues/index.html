@@ -72,7 +72,7 @@
           <summary><?=_("Export")?></summary>
     <p id="export-carte">
       <?=_("Export des points refuges.info sélectionnés sur la carte au format")?>
-      <select name="format" onchange="addRemoveOverlay()">
+      <select name="format" onchange="actualiserLienExport()">
         <option value="gpx"><?=_("gpx (Complet, pour logiciel type osmand, marble, ...)")?></option>
         <option value="gpx_garmin"><?=_("gpx (compatible basecamp/mapsource/viking/...)")?></option>
         <option value="gpx_simple"><?=_("gpx simplifié (sans remarques et accès)")?></option>
