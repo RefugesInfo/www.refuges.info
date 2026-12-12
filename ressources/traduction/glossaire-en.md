@@ -80,8 +80,9 @@ Les toponymes restent en français : *col de Pré Lang*, *pas de la Coche*, *com
 
 | Français | Anglais | Note | Statut |
 |---|---|---|---|
-| les pages points (première occurrence, licence) | pages about huts, water points and other places | rejeté : *point pages* sans explication (acceptable ensuite) | ⏳ |
+| les pages points (première occurrence, licence) | pages about huts, water points and other points of interest | rejeté : *point pages* sans explication (acceptable ensuite) | ⏳ |
 | contenu soumis à la licence | protected by copyright and available under the … licence | ne pas élargir la portée (pas « the content of the site ») | ⏳ |
+| point d'intérêt | point of interest | en toutes lettres ; rejeté : *POI*, *place* | ✅ |
 
 ### Attribution (toujours traduite)
 

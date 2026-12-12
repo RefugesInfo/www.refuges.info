@@ -72,8 +72,10 @@ Stati: ✅ confermato · ⏳ scelta provvisoria, da confermare · ❌ da evitare
 |---|---|---|---|---|
 | page point | pagina di un punto | la pagina intera (scheda, commenti, foto). ❌ *pagina punto* | ⏳ | |
 | fiche point | scheda di un punto | solo la descrizione. ❌ *scheda punto* | ⏳ | |
-| les pages points (prima occorrenza, licenza) | le pagine di rifugi, bivacchi e altri punti | ❌ *le pagine dei punti* senza spiegazione: non si capisce | ⏳ | |
+| les pages points (prima occorrenza, licenza) | le pagine di rifugi, bivacchi e altri punti di interesse | ❌ *le pagine dei punti* senza spiegazione: non si capisce | ⏳ | |
 | contenu soumis à la licence | protetto dal diritto d'autore ed è disponibile con licenza … | non estendere la portata (non « il contenuto del sito ») | ⏳ | |
+| point d'intérêt | punto di interesse | | ✅ | |
+| coordonnées privées (des membres) | recapiti privati | ❌ *dati personali privati* (più ampio del francese) | ⏳ | |
 
 ### Attribuzione (da tradurre sempre)
 

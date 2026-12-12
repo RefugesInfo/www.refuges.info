@@ -86,8 +86,10 @@ Status : ✅ bestätigt · ⏳ vorläufige Wahl, zu bestätigen · ❌ zu vermei
 |---|---|---|---|---|
 | page point | Seite eines Punktes | die ganze Seite (Beschreibung, Kommentare, Fotos). ❌ *Punktseite* (unverständliche Lehnübersetzung) | ⏳ | |
 | fiche point | Steckbrief eines Punktes | nur die Beschreibung. ❌ *Punktseite (Fiche)* | ⏳ | |
-| les pages points (erstes Vorkommen, Lizenz) | die Seiten zu Hütten, Wasserstellen und anderen Punkten | sagen, was gemeint ist | ⏳ | |
+| les pages points (erstes Vorkommen, Lizenz) | die Seiten zu Hütten, Wasserstellen und anderen Points of Interest | sagen, was gemeint ist | ⏳ | |
 | contenu soumis à la licence | urheberrechtlich geschützt und unter der Lizenz … | Geltungsbereich nicht erweitern (nicht « der Inhalt der Website ») | ⏳ | |
+| point d'intérêt | Point of Interest (Plural : Points of Interest) | ❌ *Punkt von Interesse* (Lehnübersetzung) | ⏳ | |
+| Anrede auf der Lizenzseite und in rechtlichen Texten | Sie | kein « du », auch wenn andere Wiki-Seiten duzen | ⏳ | |
 
 ### Namensnennung (immer übersetzen)
 

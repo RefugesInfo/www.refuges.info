@@ -73,8 +73,10 @@ Estados: ✅ confirmado · ⏳ elección provisional, por confirmar · ❌ por e
 
 | Francés | Español | Nota | Estado | Corrección |
 |---|---|---|---|---|
-| les pages points (primera mención, licencia) | las páginas de refugios, cabañas y otros puntos | ❌ *las páginas de los puntos* sin explicación: no se entiende | ⏳ | |
+| les pages points (primera mención, licencia) | las páginas de refugios, cabañas y otros puntos de interés | ❌ *las páginas de los puntos* sin explicación: no se entiende | ⏳ | |
 | contenu soumis à la licence | protegido por derechos de autor y disponible bajo la licencia … | no ampliar el alcance (no « el contenido del sitio ») | ⏳ | |
+| point d'intérêt | punto de interés | | ✅ | |
+| coordonnées privées (des membres) | datos de contacto privados | ❌ *datos personales privados* (más amplio que el francés) | ⏳ | |
 
 ### Atribución (traducir siempre)
 
