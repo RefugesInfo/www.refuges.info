@@ -290,18 +290,23 @@ function carte_avec_volet(id_carte, options) {
 
       // Couches OSM OverPass
       const definitionCouchesOverpass = {
-        [<?=json_encode(_("hôtel"))?>]: {icon: 'hotel', selectors: ['["tourism"~"hotel|guest_house|chalet|hostel|apartment"]']},
-        [<?=json_encode(_("camping"))?>]: {icon: 'camping', selectors: ['["tourism"="camp_site"]']},
-        [<?=json_encode(_("point d'eau"))?>]: {icon: 'pointdeau', selectors: ['["natural"="spring"]', '["amenity"="drinking_water"]']},
-        [<?=json_encode(_("ravitaillement"))?>]: {icon: 'ravitaillement', selectors: ['["shop"~"supermarket|convenience"]']},
-        [<?=json_encode(_("parking"))?>]: {icon: 'parking', selectors: ['["amenity"="parking"]["access"!="private"]']},
-        [<?=json_encode(_("bus"))?>]: {icon: 'bus', selectors: ['["highway"="bus_stop"]']},
+        [<?=json_encode(_("hôtel"))?>]: {icon: 'hotel', selectors: ['["tourism"~"hotel|guest_house|chalet|hostel|apartment"]'], tags: ['name', 'website', 'phone', 'ele']},
+        [<?=json_encode(_("camping"))?>]: {icon: 'camping', selectors: ['["tourism"="camp_site"]'], tags: ['name', 'website', 'phone', 'ele']},
+        [<?=json_encode(_("point d'eau"))?>]: {icon: 'pointdeau', selectors: ['["natural"="spring"]["drinking_water"!="no"]', '["amenity"="drinking_water"]["drinking_water"!="no"]'], tags: ['name', 'drinking_water', 'ele']},
+        [<?=json_encode(_("ravitaillement"))?>]: {icon: 'ravitaillement', selectors: ['["shop"~"supermarket|convenience"]'], tags: ['name', 'website', 'phone', 'ele']},
+        [<?=json_encode(_("parking"))?>]: {icon: 'parking', selectors: ['["amenity"="parking"]["access"!="private"]'], tags: ['name', 'fee', 'ele']},
+        [<?=json_encode(_("bus"))?>]: {icon: 'bus', selectors: ['["highway"="bus_stop"]'], tags: ['name', 'ele']},
       };
 
       // Une seule requête à Overpass pour tous les services cochés. Leur état n'est pas mémorisé
       Object.assign(groupes['services-osm'], overPassLayers(definitionCouchesOverpass, {
         overpassApi: '<?=$config_wri["mapKeys"]["overpass"]??""?>',
         iconApi: 'https://<?=$_SERVER["SERVER_NAME"]?>/images/icones/',
+        labels: {
+          drinkable: <?=json_encode(_("eau potable"))?>,
+          fee: <?=json_encode(_("payant"))?>,
+          free: <?=json_encode(_("gratuit"))?>,
+        },
       }));
     }
 

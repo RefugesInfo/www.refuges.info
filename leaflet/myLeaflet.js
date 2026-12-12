@@ -355,12 +355,15 @@ class CouchePolygonesWri extends GeoJsonAjaxBboxLayer {
 /**
  * One layer per OSM service, all of them filled by a single Overpass request,
  * as the server only accepts one request at a time.
- * definitions: {label: {icon, selectors: [Overpass tag filters]}}
+ * definitions: {label: {icon, selectors: [Overpass tag filters], tags}}
+ * tags: the only OSM tags to download
+ * options.labels: texts of the popups {drinkable, fee, free}
  * Returns {label: layer}
  */
 function overPassLayers(definitions, options = {}) {
-  const services = Object.values(definitions).map((definition) => ({
+  const services = Object.entries(definitions).map(([label, definition]) => ({
     ...definition,
+    label,
     layer: L.layerGroup([], {minZoom: overPassLayers.minZoom}),
     areas: [], // Already loaded
     ids: new Set(),
@@ -369,6 +372,17 @@ function overPassLayers(definitions, options = {}) {
     timer = null,
     busy = false,
     failures = 0;
+
+  // Output statement of a service
+  function output(service) {
+    // Some tags have a "contact:" variant in OSM
+    const values = service.tags.map((key) => ['website', 'phone'].includes(key) ?
+      `${key}=t["${key}"]?t["${key}"]:t["contact:${key}"]` :
+      `${key}=t["${key}"]`);
+
+    // "convert" builds reduced elements. osm_type keeps the ids unique
+    return `convert item ::id=id(),osm_type=type(),${values},::geom=center(geom());out geom;`;
+  }
 
   // Waits for the end of the clicks and moves before asking the server
   function schedule(delay = 1000) {
@@ -399,7 +413,7 @@ function overPassLayers(definitions, options = {}) {
       // One output by service, each one followed by a count which marks its end
       query = '[out:json][timeout:25];' + wanted.map((service) =>
         '(' + service.selectors.map((selector) => 'nwr' + selector + '(' + bbox + ');').join('') + ');' +
-        'out center;out count;').join('');
+        output(service) + 'out count;').join('');
 
     busy = true;
 
@@ -439,31 +453,78 @@ function overPassLayers(definitions, options = {}) {
     }
   }
 
+  // Title (the name), then website, phone, details and elevation
+  function popupContent(tags, title) {
+    const popup = document.createElement('div');
+
+    // A link must be in its own line: a CSS rule hides the direct child links
+    function addLine(text, href) {
+      const line = document.createElement('div');
+
+      if (href) {
+        const link = document.createElement('a');
+
+        link.href = href;
+        link.textContent = text;
+        if (href.startsWith('http')) {
+          link.target = '_blank';
+          link.rel = 'noopener';
+        }
+        line.append(link);
+      } else
+        line.textContent = text;
+
+      popup.append(line);
+      return line;
+    }
+
+    // Several values are separated by ";" in OSM
+    const values = (key) => (tags[key] || '').split(';').map((value) => value.trim()).filter(Boolean),
+      labels = options.labels || {},
+      elevation = parseFloat(tags.ele);
+
+    Object.assign(addLine(tags.name || title).style, {
+      fontWeight: 'bold',
+      paddingRight: '20px', // Room for the close button of the popup
+    });
+
+    for (const url of values('website')) {
+      // OSM data is free text: only build http(s) links
+      const href = /^https?:\/\//iu.test(url) ? url : 'https://' + url;
+
+      addLine(href.replace(/^https?:\/\/(www\.)?/iu, '').split('/')[0], href);
+    }
+    for (const phone of values('phone'))
+      addLine(phone, 'tel:' + phone.replace(/[^+\d]/gu, ''));
+
+    if (tags.drinking_water === 'yes')
+      addLine(labels.drinkable);
+    if (tags.fee === 'yes')
+      addLine(labels.fee);
+    if (tags.fee === 'no')
+      addLine(labels.free);
+    if (Number.isFinite(elevation))
+      addLine(Math.round(elevation) + 'm');
+
+    return popup;
+  }
+
   function addMarker(service, element) {
-    const id = element.type + element.id;
+    const id = element.tags.osm_type + element.id,
+      [lon, lat] = element.geometry.coordinates;
 
     if (service.ids.has(id))
       return;
     service.ids.add(id);
 
-    // OSM tags in a popup
-    const table = document.createElement('table');
-
-    for (const [key, value] of Object.entries(element.tags || {})) {
-      const row = table.insertRow();
-
-      row.insertCell().textContent = key;
-      row.insertCell().textContent = value;
-    }
-
-    L.marker(element.center || element, {
+    L.marker({lat, lon}, {
         icon: L.icon({
           iconUrl: options.iconApi + service.icon + '.svg',
           iconSize: [24, 24],
           iconAnchor: [12, 12],
         }),
       })
-      .bindPopup(table)
+      .bindPopup(popupContent(element.tags, service.label))
       .addTo(service.layer);
     //TODO label on hover
   }
