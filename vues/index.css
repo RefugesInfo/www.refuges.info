@@ -155,6 +155,7 @@ html body { /* plus spécifique que bandeau.css, chargé après */
 }
 
 .bloc-filtres,
+.titre-groupe,
 #calques:not(:empty) {
   border-top: 1px solid var(--couleur_decoration_titres);
   padding-bottom: 4px;
@@ -352,4 +353,14 @@ html body { /* plus spécifique que bandeau.css, chargé après */
 #panneau-export>summary {
   font-weight: bold;
   cursor: pointer;
+}
+
+/* Petit titre au dessus des services tirés d'OpenStreetMap */
+#contenu-volet .titre-groupe {
+  margin: 0;
+  padding: 6px 0 0;
+  font-size: 13px;
+  text-align: left;
+  background: none;
+  border-width: 1px 0 0;
 }

@@ -76,7 +76,10 @@
       <?php } ?>
 
       <div id="calques" class="groupe-couches"></div>
-      <div id="services-osm" class="groupe-couches"></div>
+      <?php if (!$polygone) { ?>
+        <h4 class="titre-groupe">OpenStreetMap</h4>
+        <div id="services-osm" class="groupe-couches"></div>
+      <?php } ?>
 
       <?php if (!$polygone || $polygone->id_polygone_type == $config_wri['id_massif']) { ?>
         <details id="panneau-export">

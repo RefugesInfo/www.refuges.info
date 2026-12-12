@@ -281,12 +281,12 @@ else {
 
     // Couches OSM OverPass
     const definitionCouchesOverpass = {
-      'OSM <?=_("hôtel")?>': 'hotel:["tourism"~"hotel|guest_house|chalet|hostel|apartment"]',
-      'OSM <?=_("camping")?>': 'camping:["tourism"="camp_site"]',
-      'OSM <?=_("point d\'eau")?>': 'point d\'eau:["natural"="spring"]({{bbox}});nwr["amenity"="drinking_water"]',
-      'OSM <?=_("ravitaillement")?>': 'ravitaillement:["shop"~"supermarket|convenience"]',
-      'OSM <?=_("parking")?>': 'parking:["amenity"="parking"]["access"!="private"]',
-      'OSM <?=_("bus")?>': 'bus:["highway"="bus_stop"]',
+      '<?=_("hôtel")?>': 'hotel:["tourism"~"hotel|guest_house|chalet|hostel|apartment"]',
+      '<?=_("camping")?>': 'camping:["tourism"="camp_site"]',
+      '<?=_("point d\'eau")?>': 'point d\'eau:["natural"="spring"]({{bbox}});nwr["amenity"="drinking_water"]',
+      '<?=_("ravitaillement")?>': 'ravitaillement:["shop"~"supermarket|convenience"]',
+      '<?=_("parking")?>': 'parking:["amenity"="parking"]["access"!="private"]',
+      '<?=_("bus")?>': 'bus:["highway"="bus_stop"]',
     };
 
     for (const [name, definition] of Object.entries(definitionCouchesOverpass))
