@@ -89,8 +89,13 @@ def psql(sql):
     return r.stdout
 
 
+# seule adresse qu'une traduction a le droit d'adapter : la licence Creative Commons dans la langue du lecteur
+# (glossaire : .../legalcode.fr ou .../deed.fr -> .../deed.<langue>)
+LICENCE_CC = re.compile(r'^(https?://creativecommons\.org/licenses/by-sa/2\.0(?:/fr)?)/(?:legalcode|deed)\.[a-z]{2}$')
+
+
 def jetons(s):
-    return {u.rstrip('.,;:)!?') for u in URL.findall(s)} | {m.rstrip('.') for m in MAIL.findall(s)}
+    return {LICENCE_CC.sub(r'\1/deed', u.rstrip('.,;:)!?')) for u in URL.findall(s)} | {m.rstrip('.') for m in MAIL.findall(s)}
 
 
 def sans_lettres(s):
