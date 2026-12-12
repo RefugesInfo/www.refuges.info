@@ -340,23 +340,13 @@ html body { /* plus spécifique que bandeau.css, chargé après */
   flex-shrink: 0;
 }
 
-#panneau-export,
-#panneau-itineraire {
+#panneau-export {
+  margin-top: auto;
   border-top: 1px solid var(--couleur_decoration_titres);
   padding: 6px 0;
 }
 
-#panneau-export,
-#panneau-itineraire:first-of-type {
-  margin-top: auto;
-}
-
-#panneau-export~#panneau-itineraire {
-  margin-top: 0;
-}
-
-#panneau-export>summary,
-#panneau-itineraire>summary {
+#panneau-export>summary {
   font-weight: bold;
   cursor: pointer;
 }
