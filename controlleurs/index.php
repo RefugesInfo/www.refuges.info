@@ -27,13 +27,16 @@ $vue->titre = _('Carte et informations sur les refuges, cabanes et abris de mont
 $vue->type="index";
 
 // Cas de la visualisation d'un polygone (/nav)
-if ($controlleur->url_decoupee[0] == 'nav' && !empty($controlleur->url_decoupee[1])) {
-  $id_polygone = $controlleur->url_decoupee[1]; // Id du polygone contenant
-  $params = new stdClass();
-  $params->ids_polygones = $id_polygone;
-  $params->avec_geometrie = 'geojson';
-  $params->intersection = NULL;
-  $polygones_bruts=infos_polygones($params);
-  if(count($polygones_bruts))
-    $vue->polygone = $polygones_bruts[0];
+if ($controlleur->url_decoupee[0] == 'nav' && ($controlleur->url_decoupee[1] ?? '') !== '') {
+  $polygone = infos_polygone($controlleur->url_decoupee[1], 'geojson'); // Id du polygone contenant
+
+  // Comme pour un point introuvable : le message du modèle, et un code 404 pour ne pas référencer l'adresse
+  if (!empty($polygone->erreur)) {
+    $vue->type="page_simple";
+    // Le message peut reprendre un morceau de l'adresse demandée
+    $vue->contenu = $vue->titre = htmlspecialchars($polygone->message, ENT_NOQUOTES);
+    $vue->http_status_code=404;
+    return;
+  }
+  $vue->polygone = $polygone;
 }
