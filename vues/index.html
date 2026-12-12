@@ -10,9 +10,12 @@
           <?=sprintf(_("%s %s %s"), ucfirst($polygone->type_polygone), $polygone->article_partitif, $polygone->nom_polygone)?>
         </h3>
       <?php } else { ?>
-        <div id="presentation">
-          <?=wiki_page_html("contenu_accueil")?>
-        </div>
+        <details id="panneau-presentation" open>
+          <summary title="<?=_("Réduire ou afficher la présentation")?>"><span><?=_("Présentation")?></span></summary>
+          <div class="corps-presentation">
+            <?=wiki_page_html("contenu_accueil")?>
+          </div>
+        </details>
       <?php } ?>
 
       <div id="conteneur-selecteur-points"></div>
@@ -54,5 +57,6 @@
         <?php }
       } ?>
     </div>
+    <button type="button" id="rabat-volet" aria-controls="contenu-volet" title="<?=_("Replier ou rappeler les filtres")?>"></button>
   </div>
 </div>

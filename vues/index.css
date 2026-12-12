@@ -37,6 +37,89 @@ html body { /* plus spécifique que bandeau.css, chargé après */
   max-width: calc(100% - 28px);
   z-index: 1100; /* au-dessus des contrôles Leaflet (1000), qu'il peut recouvrir sur petit écran */
   cursor: auto;
+  transition: transform 0.25s ease;
+}
+
+#volet-carte.rabattu {
+  transform: translateX(-100%);
+}
+
+#volet-carte.rabattu #contenu-volet {
+  box-shadow: none;
+}
+
+/* La languette reste visible quand le volet est rabattu */
+#rabat-volet {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: 24px;
+  height: 64px;
+  margin-top: -32px;
+  padding: 0;
+  border: 2px solid var(--couleur_decoration_titres);
+  border-left: 0;
+  border-radius: 0 10px 10px 0;
+  background-color: var(--couleur_fond);
+  color: var(--couleur_lien);
+  box-shadow: 3px 0 6px rgba(0, 0, 0, 0.3);
+  font-size: 22px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#rabat-volet::before {
+  content: "«";
+}
+
+#volet-carte.rabattu #rabat-volet::before {
+  content: "»";
+}
+
+/* Présentation : un chevron en haut à gauche, le titre n'apparaît qu'une fois réduite */
+#panneau-presentation {
+  position: relative;
+  border-bottom: 1px solid var(--couleur_decoration_titres);
+}
+
+#panneau-presentation>summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 2px 0;
+  font-weight: bold;
+}
+
+#panneau-presentation>summary::-webkit-details-marker {
+  display: none;
+}
+
+#panneau-presentation>summary::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 8px 1px 2px;
+  border: solid var(--couleur_decoration_titres);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg); /* vers la droite : à déplier */
+}
+
+#panneau-presentation[open]>summary {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+#panneau-presentation[open]>summary::before {
+  transform: rotate(45deg); /* vers le bas : à réduire */
+}
+
+#panneau-presentation[open]>summary span {
+  display: none;
+}
+
+.corps-presentation {
+  padding: 0 0 4px 16px;
 }
 
 #contenu-volet {

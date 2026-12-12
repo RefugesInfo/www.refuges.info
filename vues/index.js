@@ -35,6 +35,28 @@ L.DomEvent.disableScrollPropagation(volet);
 ['mousedown', 'touchstart', 'pointerdown', 'dblclick', 'contextmenu', 'keydown'].forEach((evenement) =>
   volet.addEventListener(evenement, (e) => e.stopPropagation()));
 
+// Volet rabattable et présentation réductible, mémorisés dans le navigateur
+const rabat_volet = document.getElementById('rabat-volet'),
+  presentation = document.getElementById('panneau-presentation'); // absente sur la page d'un polygone
+
+function rabattre_volet(rabattu) {
+  volet.classList.toggle('rabattu', rabattu);
+  document.getElementById('contenu-volet').inert = rabattu; // les champs cachés ne reçoivent plus le clavier
+  rabat_volet.setAttribute('aria-expanded', !rabattu);
+}
+
+// Sur petit écran, le volet est rabattu à la première visite pour laisser voir la carte
+rabattre_volet(localStorage.volet_rabattu ? localStorage.volet_rabattu === 'oui' : window.innerWidth < 800);
+rabat_volet.addEventListener('click', () => {
+  rabattre_volet(!volet.classList.contains('rabattu'));
+  localStorage.volet_rabattu = volet.classList.contains('rabattu') ? 'oui' : 'non';
+});
+
+if (presentation) {
+  presentation.open = localStorage.presentation_reduite !== 'oui';
+  presentation.addEventListener('toggle', () => localStorage.presentation_reduite = presentation.open ? 'non' : 'oui');
+}
+
 // Enregistre la position et la couche de base courantes
 positionStorageControl(map);
 
