@@ -26,10 +26,19 @@ controlesComuns(map).forEach((control) => {
 const volet = document.getElementById('volet-carte');
 
 map.getContainer().appendChild(volet);
-L.DomEvent.disableClickPropagation(volet);
-L.DomEvent.disableScrollPropagation(volet);
-['mousedown', 'touchstart', 'pointerdown', 'dblclick', 'contextmenu', 'keydown'].forEach((evenement) =>
-  volet.addEventListener(evenement, (e) => e.stopPropagation()));
+
+// Sur petit écran, emplacement de la présentation quand le volet est rabattu
+const presentation_flottante = L.DomUtil.create('div', '', map.getContainer()),
+  petit_ecran = window.matchMedia('(max-width: 799px)');
+
+presentation_flottante.id = 'presentation-flottante';
+
+for (const element of [volet, presentation_flottante]) {
+  L.DomEvent.disableClickPropagation(element);
+  L.DomEvent.disableScrollPropagation(element);
+  ['mousedown', 'touchstart', 'pointerdown', 'dblclick', 'contextmenu', 'keydown'].forEach((evenement) =>
+    element.addEventListener(evenement, (e) => e.stopPropagation()));
+}
 
 // Volet rabattable et présentation réductible, mémorisés dans le navigateur
 const rabat_volet = document.getElementById('rabat-volet'),
@@ -39,7 +48,20 @@ function rabattre_volet(rabattu) {
   volet.classList.toggle('rabattu', rabattu);
   document.getElementById('contenu-volet').inert = rabattu; // les champs cachés ne reçoivent plus le clavier
   rabat_volet.setAttribute('aria-expanded', !rabattu);
+  placer_presentation();
 }
+
+// La présentation reste lisible sur petit écran, où le volet est le plus souvent rabattu
+function placer_presentation() {
+  if (!presentation)
+    return;
+
+  if (petit_ecran.matches && volet.classList.contains('rabattu'))
+    presentation_flottante.appendChild(presentation);
+  else
+    document.getElementById('contenu-volet').prepend(presentation);
+}
+petit_ecran.addEventListener('change', placer_presentation); // rotation de l'écran
 
 // Sur petit écran, le volet est rabattu à la première visite pour laisser voir la carte
 rabattre_volet(localStorage.volet_rabattu ? localStorage.volet_rabattu === 'oui' : window.innerWidth < 800);

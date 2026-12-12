@@ -122,6 +122,37 @@ html body { /* plus spécifique que bandeau.css, chargé après */
   padding: 0 0 4px 16px;
 }
 
+/* Petit écran, volet rabattu : la présentation est posée sur la carte, à côté des contrôles de droite */
+#presentation-flottante {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 999; /* sous les contrôles Leaflet : la liste des fonds de carte la recouvre */
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 68px);
+  max-height: 45%;
+  overflow-y: auto;
+  padding: 6px 8px;
+  border: 2px solid var(--couleur_decoration_titres);
+  border-radius: 10px;
+  background-color: var(--couleur_fond);
+  color: var(--couleur_texte);
+  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+  cursor: auto;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: left;
+}
+
+#presentation-flottante:empty {
+  display: none;
+}
+
+#presentation-flottante #panneau-presentation {
+  border-bottom: 0;
+}
+
 #contenu-volet {
   display: flex;
   flex-direction: column;
