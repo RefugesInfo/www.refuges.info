@@ -11,7 +11,7 @@ import argparse, datetime, fcntl, json, os, re, secrets, shutil, subprocess, sys
 RACINE = os.path.dirname(os.path.abspath(__file__))
 LANGUES = ['fr', 'en', 'it', 'es', 'de']
 CHAMPS = ('texte', 'remarques', 'acces', 'proprietaires', 'contenu', 'titre_sujet')
-FORUMS_EXCLUS = '7,11'   # modérateurs, contacts (tout en français)
+FORUMS_EXCLUS = '0'   # aucun forum exclu (sly 2026-12-11 : tout traduire, y compris modérateurs et contacts) ; '0' = forum inexistant, garde le NOT IN valide
 FORUM_TITRES_EXCLUS = 4   # titres créés automatiquement depuis les fiches
 CLAUDE = os.path.expanduser('~/.local/bin/claude')
 QUOTAS = os.path.join(RACINE, 'quotas.sh')

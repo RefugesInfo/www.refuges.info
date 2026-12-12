@@ -118,9 +118,12 @@ def main():
     ap.add_argument('--marge5', type=int, default=8, help="points de quota 5 h réservés pour le coût d une passe (~7 mesuré)")
     ap.add_argument('--marge-hebdo', type=int, default=1, help="points de quota hebdo réservés (une passe ~0,5)")
     ap.add_argument('--reset', action='store_true')
+    ap.add_argument('--plafond-hebdo', type=int, default=None, help="remplace le plafond hebdo du jour (passe exceptionnelle)")
     a = ap.parse_args()
     plafond5 = 40
     plafond_h = PLAFOND_HEBDO.get(datetime.date.today().weekday(), PLAFOND_HEBDO_DEFAUT)
+    if a.plafond_hebdo is not None:
+        plafond_h = a.plafond_hebdo
 
     verrou = open(os.path.join(RACINE, 'verrou-stock'), 'w')
     try:
