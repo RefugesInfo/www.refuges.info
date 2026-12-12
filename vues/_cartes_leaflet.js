@@ -9,7 +9,7 @@
 const defautSelection = {
   position: '5/46/5', // Zoom/lat/lon/baselayer
   points: '7,9,10,29,23,3,28', // Tous les types de points
-  polygones: '1', // Massifs, ...
+  polygones: '', // Massifs, régions : aucun
   tilesOverlays: '', // Itinéraires
 };
 
