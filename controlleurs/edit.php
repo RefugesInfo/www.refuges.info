@@ -20,6 +20,13 @@ if (!empty($_POST['enregistrer'])) {
   exit();
 }
 
+// Suppression confirmée : retour à la carte
+if (!empty($_POST['supprimer'])) {
+  edit_info_polygone();
+  header('Location: '.url_langue('/nav'), true, 303);
+  exit();
+}
+
 // Récupération des informations du polygone à éditer
 if(!empty($controlleur->url_decoupee[1])) {
   $params = new stdClass();

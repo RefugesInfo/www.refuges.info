@@ -90,7 +90,7 @@
             <p style="color:red"><?=$config_wri['langue_courante']=='fr' ? 'ATTENTION: Ceci va supprimer définitivement '.($vue->polygone->art_def_poly??'').' '.($vue->polygone->type_polygone??0).' "'.($vue->polygone->nom_polygone??'').'"' : sprintf(_("ATTENTION : Ceci va supprimer définitivement %s"), sprintf(_("le %2\$s %1\$s"), _($vue->polygone->type_polygone??''), '"'.($vue->polygone->nom_polygone??'').'"'))?></p>
             <p style="color:red"><?=_("Aucune restauration ne sera possible")?></p>
           </b>
-          <form method="post" action="<?=url_langue('/nav/'.($vue->polygone->id_polygone??0))?>" >
+          <form method="post" action="<?=url_langue('/edit/'.($vue->polygone->id_polygone??0))?>" >
             <input type="hidden" name="id_polygone" value="<?=$vue->polygone->id_polygone??0?>" />
             <input class="bouton-supprimer" type="submit" name="supprimer" value="<?=sprintf(_("Supprimer « %s »"), $vue->polygone->nom_polygone??'')?>" />
             <br/><?=_("ou")?><br/>
