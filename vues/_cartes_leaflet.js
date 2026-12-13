@@ -180,6 +180,7 @@ function addSelecteurVolet(map, conteneurId, overlays, selection) {
     selecteur.addTo(map);
 
     conteneur.appendChild(selecteur.getContainer().querySelector('.leaflet-control-layers-overlays'));
+    selecteur.getContainer().style.display = 'none'; // Vide : ne pas laisser son icône sur la carte
   }
 }
 

@@ -191,19 +191,57 @@
   border-color: var(--couleur_lien);
 }
 
-.groupe-couches label:has(input:checked) {
+/* L'aspect d'une pilule à case est dessiné derrière l'élément qui suit la case, pour suivre son état
+   sans :has(), que Firefox < 121 (dont l'ESR 115, Windows 7/8) ne connaît pas */
+.groupe-couches label,
+label.pilule {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  background: transparent;
+}
+
+.groupe-couches label:hover,
+label.pilule:hover {
+  border-color: transparent;
+}
+
+.groupe-couches input+span::before,
+label.pilule input+span::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -1.5px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--couleur_decoration_titres);
+  border-radius: 999px;
+  background: var(--couleur_titre);
+}
+
+.groupe-couches label:hover input+span::before,
+label.pilule:hover input+span::before {
   border-color: var(--couleur_lien);
-  background: var(--couleur_lien);
+}
+
+.groupe-couches input:checked+span,
+label.pilule input:checked+span {
   color: white;
 }
 
-.groupe-couches label:has(input:focus-visible) {
+.groupe-couches input:checked+span::before,
+label.pilule input:checked+span::before {
+  border-color: var(--couleur_lien);
+  background: var(--couleur_lien);
+}
+
+.groupe-couches input:focus-visible+span::before,
+label.pilule input:focus-visible+span::before {
   outline: 2px solid var(--couleur_lien);
   outline-offset: 1px;
 }
 
 /* Services OSM indisponibles en vue large */
-.groupe-couches label:has(input:disabled) {
+.groupe-couches input:disabled+span {
   opacity: 0.5;
   cursor: default;
 }
@@ -269,17 +307,6 @@
 
 .pilule:hover {
   border-color: var(--couleur_lien);
-}
-
-.pilule:has(input:checked) {
-  border-color: var(--couleur_lien);
-  background: var(--couleur_lien);
-  color: white;
-}
-
-.pilule:has(input:focus-visible) {
-  outline: 2px solid var(--couleur_lien);
-  outline-offset: 1px;
 }
 
 .pilule input {

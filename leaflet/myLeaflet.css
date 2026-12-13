@@ -16,6 +16,26 @@
   display: none;
 }
 
+/* Coordinate panel: the white background follows the content, so that the empty panel stays invisible
+   in browsers without :has() (Firefox < 121), where the rule above is ignored */
+div.leaflet-control-coordinates {
+  background: transparent;
+}
+
+div.leaflet-control-coordinates .uiElement.label,
+div.leaflet-control-coordinates .uiElement.input {
+  margin: 0;
+}
+
+div.leaflet-control-coordinates .label span:not(:empty),
+div.leaflet-control-coordinates .input:not(.uiHidden) {
+  display: inline-block;
+  margin: 0;
+  padding: 4px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, .8);
+}
+
 /* VECTOR LAYERS */
 /* Icon labels and polygons */
 .leaflet-tooltip {
