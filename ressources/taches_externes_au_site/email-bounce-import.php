@@ -19,7 +19,7 @@ Soit depuis la config de postfix ou du MTA
 
 require_once ( dirname(__FILE__) . '/../../includes/config.php');
 require_once ("bdd.php");
-require_once ('mise_en_forme_texte.php');
+require_once ('gestion_erreur.php');
 
 $input_data = $pdo->quote(stream_get_contents(STDIN));
 
