@@ -29,8 +29,7 @@ function removeEmpty(obj) {
 }
 
 function roundBounds(bounds, decimals) {
-  const factor = 10 ** decimals,
-    round = (num) => Math.round(num * factor) / factor,
+  const round = (num) => Number(num.toFixed(decimals)),
     sw = bounds.getSouthWest(),
     ne = bounds.getNorthEast();
 
