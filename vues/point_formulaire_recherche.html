@@ -241,7 +241,7 @@
   const polygones_bruts = [];
   <?php foreach ( $vue->polygones as $polygone) { ?>
     polygones_bruts[<?=$polygone->id_polygone?>] = {
-      nom: <?=json_encode($polygone->nom_polygone)?>,
+      nom: <?=json_encode($polygone->nom_affiche)?>,
       type: <?=json_encode($polygone->type_polygone)?>
     };
   <?php } ?>

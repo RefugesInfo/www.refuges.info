@@ -1,0 +1,30 @@
+Noms des polygones dans les autres langues
+==========================================
+
+Stockage
+--------
+polygones.noms   (jsonb) : {"en": "...", "de": "..."} ; une langue absente = le site affiche nom_polygone
+polygones.id_osm (text)  : objet OSM d'origine, r7469149 = relation, w123456 = way
+Colonnes créées par ressources/sql/2026-12-13-noms-traduits-polygones.sql
+
+Source des noms
+---------------
+1. OSM en priorité (tags name:fr, name:en, name:de, name:it, name:es).
+   import_osm.php ne les récupère pas encore : un nouvel import devrait mettre à jour les polygones par id_osm
+   (au lieu de les supprimer et recréer) et remplir noms avec noms || noms_osm, pour qu'OSM l'emporte.
+2. Pour les zones réglementées (id_polygone_type=12), les langues restées vides sont complétées par
+   traduit_noms_polygones.py : seuls les mots communs en tête de nom sont traduits
+   ("Réserve naturelle des Contamines-Montjoie" -> "Les Contamines-Montjoie Nature Reserve"),
+   le nom propre reste tel quel, et les noms sans début reconnu ne sont pas touchés.
+
+Rejouer la traduction partielle (après un import par exemple)
+-------------------------------------------------------------
+BASE est le nom de la base, avec un rôle qui peut modifier la table polygones.
+
+  psql BASE -c "COPY (SELECT id_polygone, nom_polygone, COALESCE(noms,'{}') FROM polygones WHERE id_polygone_type=12 ORDER BY 1) TO STDOUT" > zones.tsv
+  python3 traduit_noms_polygones.py zones.tsv propositions.csv > mise_a_jour.sql
+  (relire propositions.csv)
+  psql BASE -f mise_a_jour.sql
+
+Seules les langues absentes sont remplies : on peut relancer sans risque. En contrepartie, après une correction
+des règles dans le script, les valeurs déjà écrites ne changent pas : il faut d'abord les retirer de noms.

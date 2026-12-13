@@ -4,7 +4,7 @@
   <div id="contenu-volet">
     <?php if ($polygone) { ?>
       <h3 id="titrepage">
-        <?=sprintf(_("%s %s %s"), ucfirst($polygone->type_polygone), $polygone->article_partitif, $polygone->nom_polygone)?>
+        <?=sprintf(_("%s %s %s"), ucfirst($polygone->type_polygone), $polygone->article_partitif, $polygone->nom_affiche)?>
       </h3>
     <?php } elseif ($vue->type == 'index') { ?>
       <details id="panneau-presentation" open>

@@ -38,14 +38,14 @@ $vue->massifs = new stdClass;
 
 $conditions = new stdClass;
 $conditions->ids_polygone_type=$config_wri['id_massif'];
-$conditions->ordre = "nom_zone,nom_polygone"; // classe les massifs par zone, et au sein d'une zone range les par nom
+$conditions->ordre = "nom_zone,nom_affiche"; // classe les massifs par zone, et au sein d'une zone range les par nom
 $conditions->avec_zone_parente=True;
 $massifs=infos_polygones($conditions);
 
 foreach ( $massifs AS $index => $massif )
 {
   $vue->massifs->$index = new stdClass;
-  $vue->massifs->$index->nom_polygone = $massif->nom_polygone ;
+  $vue->massifs->$index->nom_polygone = $massif->nom_affiche ;
   $vue->massifs->$index->id_polygone = $massif->id_polygone ;
   $vue->massifs->$index->id_zone = $massif->id_zone ;
   $vue->massifs->$index->nom_zone = $massif->nom_zone ;

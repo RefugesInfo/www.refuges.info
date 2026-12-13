@@ -11,6 +11,16 @@ require_once ("bdd.php");
 require_once ('mise_en_forme_texte.php');
 require_once ("historique.php");
 
+/********************************************
+Expression SQL du nom d'un polygone dans la langue de la page, nom_polygone à défaut.
+$table : nom ou alias de la table polygones dans la requête
+*********************************************/
+function sql_nom_polygone_affiche($table)
+{
+  global $config_wri,$pdo;
+  return "COALESCE($table.noms->>".$pdo->quote($config_wri['langue_courante']).",$table.nom_polygone)";
+}
+
 /***********************************************************************************
 Cette fonction permet d'aller chercher un ou plusieurs polygones
 $conditions->ids_polygones = 5 ou 4,7,8 -> récupère le/les polygones dont l'id est cette liste
@@ -73,10 +83,12 @@ function infos_polygones($conditions)
   if (!empty($conditions->limite) and is_numeric($conditions->limite))
     $limite="LIMIT $conditions->limite";
 
+  $champs_en_plus.=",".sql_nom_polygone_affiche("polygones")." AS nom_affiche";
+
   if (!empty($conditions->ordre))
     $ordre_champ="$conditions->ordre";
   else
-    $ordre_champ="nom_polygone ASC";
+    $ordre_champ="nom_affiche ASC";
 
   $ordre="ORDER BY $ordre_champ";
 
@@ -108,7 +120,7 @@ function infos_polygones($conditions)
   // sly: 2020 quand un massif est dans une zone, mais en touche une autre (en bordure) ça sort au pif une zone, parfois celle juste touchée. Le AND NOT ST_TOUCHES gère ce cas
   if (!empty($conditions->avec_zone_parente))
   {
-    $champs_en_plus.=",zones.nom_polygone as nom_zone,zones.id_polygone as id_zone";
+    $champs_en_plus.=",".sql_nom_polygone_affiche("zones")." as nom_zone,zones.id_polygone as id_zone";
     $table_en_plus.=" LEFT JOIN polygones zones on ST_INTERSECTS(polygones.geom, zones.geom) AND NOT ST_TOUCHES(polygones.geom, zones.geom) AND zones.id_polygone_type=".$config_wri['id_zone'];
   }
   if (!empty($conditions->avec_enveloppe)) // FIXME: y'aurait plus simple en demandant st_envelope à postgis ?
@@ -303,6 +315,8 @@ function edit_info_polygone()
     $query_update = "UPDATE polygones SET "
         ."article_partitif = '$article_partitif', "
         ."nom_polygone = '$nom_polygone', "
+        // Un nom qui change rend les traductions fausses (dans un UPDATE, nom_polygone désigne encore l'ancien nom)
+        ."noms = CASE WHEN nom_polygone = '$nom_polygone' THEN noms END, "
         ."id_polygone_type = '{$_POST['id_polygone_type']}', "
         ."geom = st_makevalid(ST_SetSRID(ST_GeomFromGeoJSON('{$_POST['json_polygones']}'), 4326)) "
       ."WHERE id_polygone = {$_POST['id_polygone']}";
@@ -394,7 +408,7 @@ function chaine_de_localisation($polygones,$categorie_polygone_type='montagnarde
         $i++;
         if ($i>1)
           $localisation.=' > ';
-        $localisation.=$polygone->nom_polygone;
+        $localisation.=$polygone->nom_affiche;
       }
   }
   return $localisation;

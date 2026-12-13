@@ -170,6 +170,7 @@ function infos_points($conditions)
   {
     foreach ($proprietes_interessantes_polygones as $propriete)
       $champs_polygones.=",polygones2.$propriete";
+    $champs_polygones.=",".sql_nom_polygone_affiche("polygones2")." AS nom_affiche";
     foreach ($proprietes_interessantes_type_polygones as $propriete)
       $champs_polygones.=",polygone_type.$propriete";
 
@@ -456,7 +457,7 @@ function infos_points($conditions)
       // On enlève les propriétés du polygone (si elle existe), car on les veut dans un sous array
       if (!empty($conditions->avec_liste_polygones))
       {
-        foreach (array_merge($proprietes_interessantes_polygones,$proprietes_interessantes_type_polygones) as $propriete)
+        foreach (array_merge($proprietes_interessantes_polygones,$proprietes_interessantes_type_polygones,['nom_affiche']) as $propriete)
         {
           $polygone->$propriete = $point->$propriete;
           unset($point_final->$propriete);
@@ -588,7 +589,7 @@ function infos_points($conditions)
     {
       // si c'est toujours le même id_point, alors c'est toujours le même point, on ne fait qu'ajouter le polygone à l'array
       $polygone = new stdClass;
-      foreach (array_merge($proprietes_interessantes_polygones,$proprietes_interessantes_type_polygones) as $propriete)
+      foreach (array_merge($proprietes_interessantes_polygones,$proprietes_interessantes_type_polygones,['nom_affiche']) as $propriete)
         $polygone->$propriete = $point->$propriete;
       $point_final->polygones[]=$polygone;
     }

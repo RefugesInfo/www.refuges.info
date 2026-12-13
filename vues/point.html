@@ -76,9 +76,9 @@
                 if ($key !== key($polygones))
                   $virgule=","; else $virgule="";
                 if ($polygone->site_web) { ?>
-                  <a href="<?=$polygone->site_web?>"><?=$polygone->nom_polygone?></a>
+                  <a href="<?=$polygone->site_web?>"><?=$polygone->nom_affiche?></a>
                 <?php } else { ?>
-                  <?=$polygone->nom_polygone?>
+                  <?=$polygone->nom_affiche?>
                 <?php } ?>
                 <sup>
                   <a href="<?=lien_polygone($polygone)?>"><?=_("carte")?></a>
@@ -141,7 +141,7 @@
         <?php if (isset($vue->polygone_avec_information->site_web)) { ?>
           <a href="<?=$vue->polygone_avec_information->site_web?>">
         <?php } ?>
-        <?=$vue->polygone_avec_information->nom_polygone?>
+        <?=$vue->polygone_avec_information->nom_affiche?>
         <?php if (isset($vue->polygone_avec_information->site_web)) { ?>
           </a>.<br/>
         <?php } ?>
