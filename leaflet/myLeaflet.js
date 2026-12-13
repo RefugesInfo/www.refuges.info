@@ -8,15 +8,7 @@
 /***********
  * Helpers *
  ***********/
-// Swap lon/lat between Leaflet to geoJson & GPX
-function flipLonLatRecursive(arrayOfLonLat) {
-  if (Array.isArray(arrayOfLonLat) && typeof arrayOfLonLat[0] === 'number')
-    return [arrayOfLonLat[1], arrayOfLonLat[0]];
-
-  return arrayOfLonLat.map(item => flipLonLatRecursive(item));
-}
-
-// Remove empty attributes from obejct
+// Remove empty attributes from object
 // Source - https://stackoverflow.com/a/38340730
 function removeEmpty(obj) {
   return Object.keys(obj)
@@ -573,16 +565,16 @@ const ControlPolygonsUpload = L.Control.extend({
 
         // Json, GeoJson
         for (const match of fileText.matchAll(/"coordinates":([^}]*)/gu)) {
-          const coords = flipLonLatRecursive(JSON.parse(match[1]));
+          const coords = L.GeoJSON.coordsToLatLngs(JSON.parse(match[1]), 2);
           if (typeof coords[0] === 'object') // Avoid points
             polygonsCoords.push(coords);
         }
 
         // XML, KML, GML
         for (const match of fileText.matchAll(/coordinates>([0-9,. ]+)/gu))
-          polygonsCoords.push(flipLonLatRecursive(JSON.parse(
-            '[[' + match[1].trim().replaceAll(' ', '],[') + ']]'
-          )));
+          polygonsCoords.push(L.GeoJSON.coordsToLatLngs(
+            JSON.parse('[[' + match[1].trim().replaceAll(' ', '],[') + ']]'), 2
+          ));
 
         // GPX
         for (const match of fileText.replaceAll('" /> <trkpt lat="', ' ').replaceAll('" lon="', ',').matchAll(/lat="([0-9,. ]+)/gu))

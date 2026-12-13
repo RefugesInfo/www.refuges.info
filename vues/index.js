@@ -33,7 +33,7 @@ carte_avec_volet('carte-accueil', {
       // Dessine le contour du polygone et centre la carte dessus
       const polygonLayer = JSON.parse(polygoneAAfficher.geometrie_geojson),
         massifLayer = L.polygon(
-          flipLonLatRecursive(polygonLayer.coordinates), {
+          L.GeoJSON.coordsToLatLngs(polygonLayer.coordinates, 2), {
             fill: false,
           });
 
