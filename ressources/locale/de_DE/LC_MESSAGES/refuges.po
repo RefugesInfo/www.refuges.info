@@ -2291,3 +2291,7 @@ msgstr "Keine fehlende Wand. Filtert nur unbewirtschaftete Hütten"
 
 msgid "Bien isolé"
 msgstr "Rundum geschlossen"
+
+#: modeles/point.php
+msgid ". . . voir les autres."
+msgstr ". . . die anderen ansehen."

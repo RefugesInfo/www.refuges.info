@@ -2662,3 +2662,7 @@ msgstr "No missing wall. Only filters wilderness huts"
 
 msgid "Bien isolé"
 msgstr "Fully enclosed"
+
+#: modeles/point.php
+msgid ". . . voir les autres."
+msgstr ". . . see the others."

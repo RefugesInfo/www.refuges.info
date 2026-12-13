@@ -2414,3 +2414,7 @@ msgstr ""
 
 msgid "Bien isolé"
 msgstr ""
+
+#: modeles/point.php
+msgid ". . . voir les autres."
+msgstr ""

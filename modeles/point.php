@@ -738,17 +738,20 @@ function infos_point_forum ($point)
 
   if (!est_entier_positif($point->topic_id))
     return erreur(sprintf(_("Le point passé n'a pas d'id valide ou existant sur le forum, reçu : %s"), $point->topic_id ?? ''));
-  $q="SELECT *
-    FROM phpbb3_posts
-    WHERE topic_id = $point->topic_id
-      AND post_visibility = 1
-    ORDER BY post_time DESC";
+  // Multi-langue : traduction du message dans la langue de la page, seulement si elle correspond au texte actuel
+  $q="SELECT p.*,t.texte AS texte_traduit
+    FROM phpbb3_posts p
+    LEFT JOIN traductions t ON t.type_objet='post_forum' AND t.id_objet=p.post_id AND t.cle_objet='' AND t.champ='texte'
+      AND t.langue=".$pdo->quote($config_wri['langue_courante'])." AND t.hash_source=md5(p.post_text)
+    WHERE p.topic_id = $point->topic_id
+      AND p.post_visibility = 1
+    ORDER BY p.post_time DESC";
   $r = $pdo->query($q);
   if (!$r) return erreur(_("Erreur sur la requête SQL"),"$q en erreur");
 
   while ( $res = $r->fetch() )
   {
-    $res->post_text = purge_phpbb_post_text($res->post_text);
+    $res->post_text = purge_phpbb_post_text($res->texte_traduit ?? $res->post_text);
 
     // Limite la longueur du texte
     if (strlen ($res->post_text) > $config_wri['point_posts_lon_max_text'])
@@ -758,7 +761,7 @@ function infos_point_forum ($point)
 
     if (strlen($res->post_text)) { // Elimine le premier post généré automatiquement lors de la création du point
       if (count($result) == $config_wri['point_posts_nb_max_post']) {
-        $res->date_humaine = '. . . voir les autres.';
+        $res->date_humaine = _('. . . voir les autres.');
         $res->post_text = '';
       }
       if (count($result) <= $config_wri['point_posts_nb_max_post']) // Elimine le premier post généré automatiquement lors de la création du point

@@ -2292,3 +2292,7 @@ msgstr "Nessuna parete mancante. Filtra solo le capanne non custodite"
 
 msgid "Bien isolé"
 msgstr "Ben chiuso"
+
+#: modeles/point.php
+msgid ". . . voir les autres."
+msgstr ". . . vedi gli altri."
