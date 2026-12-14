@@ -584,9 +584,10 @@ const ControlPolygonsUpload = L.Control.extend({
 
         // XML, KML, GML
         for (const match of fileText.matchAll(/coordinates>([0-9,. ]+)/gu))
-          polygonsLatLngs.push(L.GeoJSON.coordsToLatLngs(
-            JSON.parse('[[' + match[1].trim().replaceAll(' ', '],[') + ']]'), 2
-          ));
+          if (match[1].trim()) // Avoid </gml:coordinates>
+            polygonsLatLngs.push(L.GeoJSON.coordsToLatLngs(
+              JSON.parse('[[' + match[1].trim().replaceAll(' ', '],[') + ']]'), 0
+            ));
 
         // GPX
         for (const match of fileText.replaceAll('" /> <trkpt lat="', ' ').replaceAll('" lon="', ',').matchAll(/lat="([0-9,. ]+)/gu))
