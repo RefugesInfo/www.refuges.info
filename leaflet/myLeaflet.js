@@ -542,12 +542,14 @@ const ControlPolygonsUpload = L.Control.extend({
   },
 
   onAdd(map) {
-    const buttonDiv = L.DomUtil.create('div', 'button-wrapper leaflet-control-upload');
+    const buttonDiv = L.DomUtil.create('div', 'button-wrapper leaflet-control-upload'),
+      validExtensions = '.geojson,.json,.gpx,.gml';
 
-    buttonDiv.innerHTML = '<button title="' + this.options.title + ' .geojson, .gml, .gpx, .json, .kml, .xml">' +
+    buttonDiv.innerHTML = '<button title="' + this.options.title + validExtensions + '">' +
       '<span>📁</span>' +
-      '<input type="file" accept=".geojson,.gml,.gpx,.json,.kml,.xml" />' +
+      '<input type="file" accept="' + validExtensions + '" />' +
       '</button>';
+
     // Display the input
     buttonDiv.addEventListener('click', () => buttonDiv.classList.add('buttonSelected'));
 
@@ -569,7 +571,7 @@ const ControlPolygonsUpload = L.Control.extend({
 
           switch (typeof coords[0][0][0]) {
             case 'number': // Polygon or polyLine
-              // Add polygon to the list
+              // Add this polygon to the list
               polygonsLatLngs.push(L.GeoJSON.coordsToLatLngs(coords, 1));
               break;
 
@@ -590,10 +592,14 @@ const ControlPolygonsUpload = L.Control.extend({
             ));
 
         // GPX
-        for (const match of fileText.replaceAll('" /> <trkpt lat="', ' ').replaceAll('" lon="', ',').matchAll(/lat="([0-9,. ]+)/gu))
-          polygonsLatLngs.push((JSON.parse(
-            '[[' + match[1].trim().replaceAll(' ', '],[') + ']]'
-          )));
+        // Will join the end of the line to make a polygon
+        const vertices = [...fileText
+          .matchAll(/trkpt[ lat="']+([0-9.]+)[ lon="']+([0-9.]+)/gu)
+          .map((match) => [match[1], match[2]])
+        ];
+        if (vertices.length)
+          polygonsLatLngs.push([vertices]);
+
 
         if (polygonsLatLngs.length) {
           const polygons = L.polygon(polygonsLatLngs).addTo(map);
