@@ -13,7 +13,7 @@ L.control.layers(tileLayers, ).addTo(map);
 map.doubleClickZoom.disable();
 
 new ControlPolygonsUpload({
-  title: '<?=_("Importer un fichier")?>',
+  title: '<?=_("Importer un fichier ")?>',
 }).addTo(map);
 
 positionStorageControl(map);

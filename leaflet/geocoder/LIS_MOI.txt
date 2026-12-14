@@ -1,5 +1,10 @@
-Downloads 3.3.1 :
+https://github.com/perliedman/leaflet-control-geocoder
+https://www.npmjs.com/package/leaflet-control-geocoder
+Releases 15 - 42.0.0
+
+Download:
 https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css
 https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js
 
-DOC: https://github.com/perliedman/leaflet-control-geocoder/
+Doc:
+https://github.com/perliedman/leaflet-control-geocoder/

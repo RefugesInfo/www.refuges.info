@@ -543,11 +543,11 @@ const ControlPolygonsUpload = L.Control.extend({
       '<input type="file" accept="' + validExtensions + '" />' +
       '</button>';
 
-    // Display the input
+    // The first click displays the <input>
     buttonDiv.addEventListener('click', () => buttonDiv.classList.add('buttonSelected'));
 
     // A file has been selected
-    buttonDiv.lastChild.addEventListener('change', (evt) => {
+    buttonDiv.querySelector('input').addEventListener('change', (evt) => {
       const reader = new FileReader();
 
       reader.readAsText(evt.target.files[0]);

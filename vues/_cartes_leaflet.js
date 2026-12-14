@@ -71,8 +71,6 @@ function couchesDeFond(layerKeys) {
     ign = '© ' + lien('https://www.geoportail.gouv.fr/', 'IGN');
 
   return {
-    //TODO traduire les titres
-
     // Cartes libres
     OpenHikingMap: L.tileLayer(
       'https://tile.openmaps.fr/openhikingmap/{z}/{x}/{y}.png', {
@@ -127,7 +125,7 @@ function couchesDeFond(layerKeys) {
         attribution: '© ' + lien('https://map.geo.admin.ch/', 'SwissTopo') + ' | ' +
           legende('https://prod-swishop-s3.s3.eu-central-1.amazonaws.com/2022-04/symbols_fr_0.pdf'),
       }),
-    Espagne: new IGNTileLayer(
+    'España': new IGNTileLayer(
       'https://www.ign.es/wmts/mapa-raster?', {
         layer: 'MTN',
         style: 'default',

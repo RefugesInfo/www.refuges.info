@@ -1605,6 +1605,18 @@
     }
   });
 
+  // node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/mergeWith.js
+  var require_mergeWith = __commonJS({
+    "node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/mergeWith.js"(exports, module) {
+      var baseMerge = require_baseMerge();
+      var createAssigner = require_createAssigner();
+      var mergeWith2 = createAssigner(function(object, source, srcIndex, customizer) {
+        baseMerge(object, source, srcIndex, customizer);
+      });
+      module.exports = mergeWith2;
+    }
+  });
+
   // node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/isSymbol.js
   var require_isSymbol = __commonJS({
     "node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/isSymbol.js"(exports, module) {
@@ -2133,7 +2145,7 @@
   // package.json
   var package_default = {
     name: "@geoman-io/leaflet-geoman-free",
-    version: "2.20.2",
+    version: "2.20.9",
     description: "A Leaflet Plugin For Editing Geometry Layers in Leaflet 1.0",
     keywords: [
       "leaflet",
@@ -2180,21 +2192,21 @@
     devDependencies: {
       "@types/geojson": "^7946.0.16",
       "@types/leaflet": "^1.9.22",
-      "@types/lodash": "^4.17.25",
+      "@types/lodash": "^4.17.27",
       "@types/node": "^20.19.43",
-      "@vitest/coverage-v8": "^4.1.11",
+      "@vitest/coverage-v8": "^5.1.0",
       "cross-env": "^10.1.0",
-      cypress: "^15.21.1",
+      cypress: "^16.3.0",
       esbuild: "^0.28.2",
       husky: "^9.1.7",
       leaflet: "1.9.4",
-      "lint-staged": "^17.4.1",
-      oxfmt: "^0.66.0",
-      oxlint: "^1.81.0",
+      "lint-staged": "^17.6.0",
+      oxfmt: "^0.78.0",
+      oxlint: "^1.93.0",
       "prosthetic-hand": "2.2.2",
-      tsx: "^4.23.13",
+      tsx: "^4.23.15",
       typescript: "^6.0.3",
-      vitest: "^4.1.11"
+      vitest: "^5.1.0"
     },
     peerDependencies: {
       leaflet: "^1.2.0"
@@ -2202,7 +2214,7 @@
     engines: {
       node: ">=20.0.0"
     },
-    packageManager: "pnpm@10.34.5",
+    packageManager: "pnpm@12.5.1",
     scripts: {
       start: "pnpm run dev",
       dev: "cross-env DEV=true tsx bundle.mts",
@@ -2240,6 +2252,7 @@
 
   // src/js/L.PM.Map.ts
   var import_merge2 = __toESM(require_merge());
+  var import_mergeWith = __toESM(require_mergeWith());
 
   // src/assets/translations/en.json
   var en_default = {
@@ -3381,15 +3394,14 @@
   var GlobalEditMode = {
     _globalEditModeEnabled: false,
     enableGlobalEditMode(o) {
-      const options = {
-        ...o
-      };
+      const callerOptions = o && Object.keys(o).length ? o : void 0;
       this._globalEditModeEnabled = true;
       this.Toolbar.toggleButton("editMode", this.globalEditModeEnabled());
       const layers = L.PM.Utils.findLayers(this.map);
       layers.forEach((layer) => {
         if (this._isRelevantForEdit(layer)) {
-          layer.pm.enable(options);
+          layer.pm._applyInheritedOptions(this.globalOptions);
+          layer.pm.enable(callerOptions);
         }
       });
       if (!this.throttledReInitEdit) {
@@ -3422,8 +3434,9 @@
     globalEditModeEnabled() {
       return this._globalEditModeEnabled;
     },
-    // TODO: this should maybe removed, it will overwrite explicit options on the layers
-    toggleGlobalEditMode(options = this.globalOptions) {
+    // An empty default matches enableGlobalEditMode. The old globalOptions default
+    // reapplied draggable: true to every layer, including ones locked with setOptions.
+    toggleGlobalEditMode(options = {}) {
       if (this.globalEditModeEnabled()) {
         this.disableGlobalEditMode();
       } else {
@@ -3437,7 +3450,8 @@
         for (const id in layers) {
           const layer = layers[id];
           if (this._isRelevantForEdit(layer)) {
-            layer.pm.enable({ ...this.globalOptions });
+            layer.pm._applyInheritedOptions(this.globalOptions);
+            layer.pm.enable();
           }
         }
       }
@@ -4341,16 +4355,10 @@
       if (!activeShape) {
         return false;
       }
-      const drawInstance = pm.Draw[activeShape];
-      if (!drawInstance || !drawInstance._finishShape) {
-        return false;
-      }
-      const canFinish = this._canFinishShape(drawInstance, activeShape);
-      if (!canFinish) {
+      if (!pm.finishDraw()) {
         return false;
       }
       e.preventDefault();
-      drawInstance._finishShape();
       return true;
     },
     _canFinishShape(drawInstance, activeShape) {
@@ -4443,6 +4451,32 @@
       return false;
     }
     return true;
+  }
+  function isDegenerateLatLngRing(latlngs) {
+    if (latlngs.some(
+      (latlng) => !Number.isFinite(latlng.lat) || !Number.isFinite(latlng.lng)
+    )) {
+      return true;
+    }
+    let origin = null;
+    let other = null;
+    for (const latlng of latlngs) {
+      if (!origin) {
+        origin = latlng;
+        continue;
+      }
+      if (latlng.lat !== origin.lat || latlng.lng !== origin.lng) {
+        other = latlng;
+        break;
+      }
+    }
+    if (!origin || !other) {
+      return true;
+    }
+    return latlngs.every((latlng) => {
+      const cross2 = (other.lng - origin.lng) * (latlng.lat - origin.lat) - (other.lat - origin.lat) * (latlng.lng - origin.lng);
+      return cross2 === 0;
+    });
   }
   function hasValues(list) {
     for (let i = 0; i < list.length; i += 1) {
@@ -4546,6 +4580,9 @@
     return points;
   }
   function destination(latlng, heading, distance2) {
+    if (!latlng || !Number.isFinite(latlng.lat) || !Number.isFinite(latlng.lng) || !Number.isFinite(heading) || !Number.isFinite(distance2)) {
+      return latlng;
+    }
     heading = (heading + 360) % 360;
     const rad = Math.PI / 180;
     const radInv = 180 / Math.PI;
@@ -4568,11 +4605,15 @@
     const optA = lon2 - 360;
     const optB = lon2 < -180 ? lon2 + 360 : lon2;
     lon2 = lon2 > 180 ? optA : optB;
-    return L.latLng([lat2 * radInv, lon2]);
+    const resultLat = lat2 * radInv;
+    if (!Number.isFinite(resultLat) || !Number.isFinite(lon2)) {
+      return latlng;
+    }
+    return L.latLng([resultLat, lon2]);
   }
   function calcAngle(map, latlngA, latlngB) {
-    const pointA = map.latLngToContainerPoint(latlngA);
-    const pointB = map.latLngToContainerPoint(latlngB);
+    const pointA = map.project(latlngA);
+    const pointB = map.project(latlngB);
     let angleDeg = Math.atan2(pointB.y - pointA.y, pointB.x - pointA.x) * 180 / Math.PI + 90;
     angleDeg += angleDeg < 0 ? 360 : 0;
     return angleDeg;
@@ -4657,6 +4698,9 @@
 
   // src/js/helpers/language.ts
   function resolveLanguageCode(lang, availableTranslations) {
+    if (typeof lang !== "string") {
+      return "en";
+    }
     lang = lang.trim().toLowerCase();
     if (availableTranslations[lang]) {
       return lang;
@@ -4718,7 +4762,7 @@
       lang = resolveLanguageCode(lang, translations_default);
       const oldLang = L.PM.activeLang;
       if (override) {
-        translations_default[lang] = (0, import_merge2.default)(translations_default[fallback], override);
+        translations_default[lang] = (0, import_merge2.default)({}, translations_default[fallback], override);
       }
       L.PM.activeLang = lang;
       this.map.pm.Toolbar.reinit();
@@ -4748,9 +4792,21 @@
       }
       this.Draw.disable(shape);
     },
+    finishDraw() {
+      const activeShape = this.Draw.getActiveShape();
+      if (!activeShape) {
+        return false;
+      }
+      const drawInstance = this.Draw[activeShape];
+      if (!drawInstance?._finishShape || !this.Keyboard._canFinishShape(drawInstance, activeShape)) {
+        return false;
+      }
+      drawInstance._finishShape();
+      return true;
+    },
     // optionsModifier for special options like ignoreShapes or merge
     setPathOptions(options, optionsModifier = {}) {
-      const ignore = optionsModifier.ignoreShapes || [];
+      const ignore = Array.isArray(optionsModifier.ignoreShapes) ? optionsModifier.ignoreShapes : [];
       const mergeOptions = optionsModifier.merge || false;
       this.map.pm.Draw.shapes.forEach((shape) => {
         if (ignore.indexOf(shape) === -1) {
@@ -4765,7 +4821,11 @@
       return this.globalOptions;
     },
     setGlobalOptions(o) {
-      const options = (0, import_merge2.default)(this.globalOptions, o);
+      const options = (0, import_mergeWith.default)(
+        this.globalOptions,
+        o,
+        (_old, value) => Array.isArray(value) ? [...value] : void 0
+      );
       if (options.editable) {
         options.resizeableCircleMarker = options.editable;
         delete options.editable;
@@ -4791,7 +4851,7 @@
       }
       const layers = L.PM.Utils.findLayers(this.map);
       layers.forEach((layer) => {
-        layer.pm.setOptions(options);
+        layer.pm._applyOptions(options);
       });
       this.map.fire("pm:globaloptionschanged");
       this.globalOptions = options;
@@ -5037,7 +5097,7 @@
       this._button.afterClick(e, { button: this, event: e });
     },
     _makeButton(button) {
-      const pos = this.options.position.indexOf("right") > -1 ? "pos-right" : "";
+      const pos = controlPosition(this.options.position).indexOf("right") > -1 ? "pos-right" : "";
       const buttonContainer = L.DomUtil.create(
         "div",
         `button-container  ${pos}`,
@@ -5115,27 +5175,28 @@
         L.DomEvent.disableClickPropagation(actionNode);
         L.DomEvent.on(actionNode, "click", L.DomEvent.stop);
         action._node = actionNode;
-        if (!button.disabled) {
-          if (action.onClick) {
-            const actionClick = (e) => {
-              e.preventDefault();
-              let btnName = "";
-              const { buttons } = this._map.pm.Toolbar;
-              for (const btn in buttons) {
-                if (buttons[btn]._button === button) {
-                  btnName = btn;
-                  break;
-                }
+        if (action.onClick) {
+          const fireActionClick = () => {
+            let btnName = "";
+            const { buttons } = this._map.pm.Toolbar;
+            for (const btn in buttons) {
+              if (buttons[btn]._button === button) {
+                btnName = btn;
+                break;
               }
-              this._fireActionClick(action, btnName, button);
-            };
-            L.DomEvent.addListener(actionNode, "click", actionClick, this);
-            L.DomEvent.addListener(actionNode, "click", action.onClick, this);
-            L.DomEvent.addListener(
-              actionNode,
-              "click",
-              () => this._updateActiveAction(button)
-            );
+            }
+            this._fireActionClick(action, btnName, button);
+          };
+          for (const listener of [
+            fireActionClick,
+            action.onClick,
+            () => this._updateActiveAction(button)
+          ]) {
+            L.DomEvent.on(actionNode, "click", (e) => {
+              if (!button.disabled || button.toggleStatus) {
+                listener.call(this, e);
+              }
+            });
           }
         }
         return action;
@@ -5153,10 +5214,8 @@
       }
       L.DomEvent.disableClickPropagation(newButton);
       L.DomEvent.on(newButton, "click", L.DomEvent.stop);
-      if (!button.disabled) {
-        L.DomEvent.addListener(newButton, "click", this._onBtnClick, this);
-        L.DomEvent.addListener(newButton, "click", this._triggerClick, this);
-      }
+      L.DomEvent.on(newButton, "click", this._onBtnClick, this);
+      L.DomEvent.on(newButton, "click", this._triggerClick, this);
       if (button.disabled) {
         L.DomUtil.addClass(newButton, "pm-disabled");
         newButton.setAttribute("aria-disabled", "true");
@@ -5223,9 +5282,23 @@
       });
     }
   });
+  var CONTROL_POSITIONS = [
+    "topleft",
+    "topright",
+    "bottomleft",
+    "bottomright"
+  ];
+  var controlPosition = (value, fallback = "topleft") => typeof value === "string" && CONTROL_POSITIONS.includes(value) ? value : fallback;
   var L_Controls_default = PMButton;
 
   // src/js/Toolbar/L.PM.Toolbar.ts
+  var optionText = (value) => {
+    if (typeof value === "string") return value;
+    if (Array.isArray(value)) {
+      return value.filter((item) => typeof item === "string").join(" ");
+    }
+    return "";
+  };
   L.Control.PMButton = L_Controls_default;
   var Toolbar = L.Class.extend({
     options: {
@@ -5643,7 +5716,8 @@
       }
     },
     _getBtnPosition(block) {
-      return this.options.positions && this.options.positions[block] ? this.options.positions[block] : this.options.position;
+      const configured = this.options.positions && this.options.positions[block] ? this.options.positions[block] : this.options.position;
+      return controlPosition(configured);
     },
     setBlockPosition(block, position) {
       this.options.positions[block] = position;
@@ -5693,12 +5767,11 @@
       if (options.toggle !== false) {
         options.toggle = true;
       }
-      if (options.block) {
-        options.block = options.block.toLowerCase();
-      }
+      options.block = optionText(options.block).toLowerCase();
       if (!options.block || options.block === "draw") {
         options.block = "";
       }
+      options.className = optionText(options.className);
       if (!options.className) {
         options.className = "control-icon";
       } else if (options.className.indexOf("control-icon") === -1) {
@@ -5749,6 +5822,9 @@
       return buttonsInBlock;
     },
     changeControlOrder(order = []) {
+      if (!Array.isArray(order)) {
+        order = [];
+      }
       const shapeMapping = this._shapeMapping();
       const _order = [];
       order.forEach((shape) => {
@@ -6162,7 +6238,7 @@
     },
     _getClosestLayerByPriority(layers, amount = 1) {
       layers = layers.sort(
-        (a, b) => a._leaflet_id - b._leaflet_id
+        (a, b) => L.Util.stamp(a.layer) - L.Util.stamp(b.layer)
       );
       const shapes = [
         "Marker",
@@ -6424,7 +6500,11 @@
     },
     _finishLayer(layer) {
       if (layer.pm) {
-        layer.pm.setOptions(this.options);
+        if (layer.pm._applyOptions) {
+          layer.pm._applyOptions(this.options);
+        } else {
+          layer.pm.setOptions(this.options);
+        }
         layer.pm._shape = this._shape;
         layer.pm._map = this._map;
       }
@@ -6450,6 +6530,17 @@
   var L_PM_Draw_default = Draw;
 
   // src/js/Draw/L.PM.Draw.Marker.ts
+  var markerDrawOptions = (style) => {
+    if (!style || typeof style !== "object") {
+      return {};
+    }
+    const options = { ...style };
+    const icon = options.icon;
+    if (icon && typeof icon.createIcon !== "function") {
+      delete options.icon;
+    }
+    return options;
+  };
   L_PM_Draw_default.Marker = L_PM_Draw_default.extend({
     initialize(map) {
       this._map = map;
@@ -6467,7 +6558,7 @@
       if (this._isTouchDevice) {
         this._createTouchHint();
         this._hintMarker = L.marker(this._map.getCenter(), {
-          ...this.options.markerStyle,
+          ...markerDrawOptions(this.options.markerStyle),
           opacity: 0,
           interactive: false
         });
@@ -6476,7 +6567,7 @@
       } else {
         this._hintMarker = L.marker(
           this._map.getCenter(),
-          this.options.markerStyle
+          markerDrawOptions(this.options.markerStyle)
         );
         this._setPane(this._hintMarker, "markerPane");
         this._hintMarker._pmTempLayer = true;
@@ -6561,7 +6652,10 @@
         this._hintMarker.setLatLng(e.latlng);
       }
       const latlng = this._hintMarker.getLatLng();
-      const marker = new L.Marker(latlng, this.options.markerStyle);
+      const marker = new L.Marker(
+        latlng,
+        markerDrawOptions(this.options.markerStyle)
+      );
       this._setPane(marker, "markerPane");
       this._finishLayer(marker);
       if (!marker.pm) {
@@ -6580,8 +6674,9 @@
       }
     },
     setStyle() {
-      if (this.options.markerStyle?.icon) {
-        this._hintMarker?.setIcon(this.options.markerStyle.icon);
+      const icon = markerDrawOptions(this.options.markerStyle).icon;
+      if (icon) {
+        this._hintMarker?.setIcon(icon);
       }
     },
     _createTouchHint() {
@@ -7141,7 +7236,7 @@
         return;
       }
       const coords = this._layer.getLatLngs();
-      if (coords.length <= 2) {
+      if (coords.length <= 2 || isDegenerateLatLngRing(coords)) {
         return;
       }
       const polygonLayer = L.polygon(coords, this.options.pathOptions);
@@ -9301,6 +9396,9 @@
   }
   var index_default3 = lineSplit;
 
+  // src/js/Draw/L.PM.Draw.Cut.ts
+  var import_get2 = __toESM(require_get());
+
   // node_modules/.pnpm/robust-predicates@3.0.3/node_modules/robust-predicates/esm/util.js
   var epsilon2 = 11102230246251565e-32;
   var splitter2 = 134217729;
@@ -10178,9 +10276,6 @@
     return [(pair1[0] + pair2[0]) / 2, (pair1[1] + pair2[1]) / 2];
   }
   var index_default4 = booleanContains;
-
-  // src/js/Draw/L.PM.Draw.Cut.ts
-  var import_get2 = __toESM(require_get());
 
   // node_modules/.pnpm/bignumber.js@9.3.1/node_modules/bignumber.js/bignumber.mjs
   var isNumeric = /^-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
@@ -13098,49 +13193,81 @@
   function turfMultiPolygon(coords) {
     return feature2({ type: "MultiPolygon", coordinates: coords });
   }
+  var positionIsFinite = (position) => Array.isArray(position) && position.length >= 2 && Number.isFinite(position[0]) && Number.isFinite(position[1]);
+  var ringIsUsable = (ring) => Array.isArray(ring) && ring.length >= 4 && ring.every(positionIsFinite);
+  function withoutDegenerateRings(input) {
+    const geometry = getGeometry(input);
+    let next = geometry;
+    if (geometry.type === "Polygon") {
+      const coordinates = geometry.coordinates.filter(ringIsUsable);
+      if (coordinates.length === 0) return input;
+      next = { type: "Polygon", coordinates };
+    } else if (geometry.type === "MultiPolygon") {
+      const coordinates = geometry.coordinates.map((part) => part.filter(ringIsUsable)).filter((part) => part.length > 0);
+      if (coordinates.length === 0) return input;
+      next = { type: "MultiPolygon", coordinates };
+    } else {
+      return input;
+    }
+    if (input.type === "Feature") {
+      return { ...input, geometry: next };
+    }
+    return next;
+  }
   function intersect(poly1, poly2) {
-    const geom1 = getGeometry(poly1);
-    const geom2 = getGeometry(poly2);
-    const intersection3 = intersection2(
-      geom1.coordinates,
-      geom2.coordinates
-    );
+    const geom1 = getGeometry(withoutDegenerateRings(poly1));
+    const geom2 = getGeometry(withoutDegenerateRings(poly2));
+    let intersection3;
+    try {
+      intersection3 = intersection2(
+        geom1.coordinates,
+        geom2.coordinates
+      );
+    } catch {
+      return null;
+    }
     if (intersection3.length === 0) return null;
     if (intersection3.length === 1) return turfPolygon(intersection3[0]);
     return turfMultiPolygon(intersection3);
   }
   function difference2(polygon1, polygon2) {
-    const geom1 = getGeometry(polygon1);
-    const geom2 = getGeometry(polygon2);
-    const differenced = difference(
-      geom1.coordinates,
-      geom2.coordinates
-    );
+    const geom1 = getGeometry(withoutDegenerateRings(polygon1));
+    const geom2 = getGeometry(withoutDegenerateRings(polygon2));
+    let differenced;
+    try {
+      differenced = difference(
+        geom1.coordinates,
+        geom2.coordinates
+      );
+    } catch {
+      return null;
+    }
     if (differenced.length === 0) return null;
     if (differenced.length === 1) return turfPolygon(differenced[0]);
     return turfMultiPolygon(differenced);
   }
-  function getDepthOfCoords(coords) {
-    if (Array.isArray(coords)) {
-      return 1 + getDepthOfCoords(coords[0]);
+  function contains(outer, inner) {
+    try {
+      return index_default4(
+        withoutDegenerateRings(outer),
+        withoutDegenerateRings(inner)
+      );
+    } catch {
+      return false;
     }
-    return -1;
   }
   function flattenPolyline(polyline) {
     if (polyline instanceof L.Polyline) {
       polyline = polyline.toGeoJSON(15);
     }
-    const coords = getCoords2(polyline);
-    const depth = getDepthOfCoords(coords);
-    const features = [];
-    if (depth > 1) {
-      coords.forEach((coord) => {
-        features.push(turfLineString(coord));
-      });
-    } else {
-      features.push(polyline);
+    const geometry = getGeometry(polyline);
+    if (geometry.type === "MultiLineString") {
+      return geometry.coordinates.filter((coord) => coord.length >= 2).map((coord) => turfLineString(coord));
     }
-    return features;
+    if (geometry.type === "LineString" && geometry.coordinates.length < 2) {
+      return [];
+    }
+    return [polyline];
   }
   function groupToMultiLineString(group) {
     const coords = [];
@@ -13172,7 +13299,7 @@
         return;
       }
       const coords = this._layer.getLatLngs();
-      if (coords.length <= 2) {
+      if (coords.length <= 2 || isDegenerateLatLngRing(coords)) {
         return;
       }
       const polygonLayer = L.polygon(coords, this.options.pathOptions);
@@ -13283,6 +13410,13 @@
       });
     },
     _cutLayer(layer, l) {
+      try {
+        return this._cutLayerUnsafe(layer, l);
+      } catch {
+        return null;
+      }
+    },
+    _cutLayerUnsafe(layer, l) {
       const fg = L.geoJSON();
       let diff;
       if (l instanceof L.Polygon) {
@@ -13290,6 +13424,10 @@
       } else {
         const features = flattenPolyline(l);
         features.forEach((feature3) => {
+          const part = feature3.geometry?.coordinates;
+          if (!part || part.length < 2) {
+            return;
+          }
           const lineDiff = index_default3(
             feature3,
             layer.toGeoJSON(15)
@@ -13301,10 +13439,7 @@
             group = L.geoJSON(feature3);
           }
           group.getLayers().forEach((lay) => {
-            if (!index_default4(
-              layer.toGeoJSON(15),
-              lay.toGeoJSON(15)
-            )) {
+            if (!contains(layer.toGeoJSON(15), lay.toGeoJSON(15))) {
               lay.addTo(fg);
             }
           });
@@ -13321,6 +13456,10 @@
   });
 
   // src/js/Draw/L.PM.Draw.Text.ts
+  var cssClassNames = (className) => {
+    const values = Array.isArray(className) ? className : [className];
+    return values.filter((name) => typeof name === "string").flatMap((name) => name.split(" ")).filter(Boolean);
+  };
   L_PM_Draw_default.Text = L_PM_Draw_default.extend({
     initialize(map) {
       this._map = map;
@@ -13404,8 +13543,8 @@
       }
       const latlng = this._hintMarker.getLatLng();
       this.textArea = this._createTextArea();
-      if (this.options.textOptions?.className) {
-        const cssClasses = this.options.textOptions.className.split(" ");
+      const cssClasses = cssClassNames(this.options.textOptions?.className);
+      if (cssClasses.length) {
         this.textArea.classList.add(...cssClasses);
       }
       const textAreaIcon = this._createTextIcon(this.textArea);
@@ -13514,6 +13653,7 @@
       if (this._originalMapDragState && this._dragging) {
         this._map.dragging.enable();
       }
+      this._unbindOutsidePointerRelease();
       this._safeToCacheDragState = false;
       if (this._layer.dragging) {
         this._layer.dragging.disable();
@@ -13573,15 +13713,45 @@
       this._dragMixinOnMouseMove(evt);
       return false;
     },
+    _bindOutsidePointerRelease() {
+      if (this._outsidePointerRelease || typeof document === "undefined") {
+        return;
+      }
+      const listener = (event) => {
+        this._simulateMouseUpEvent(event);
+      };
+      this._outsidePointerRelease = listener;
+      document.addEventListener("mouseup", listener, true);
+      document.addEventListener("touchend", listener, true);
+      document.addEventListener("touchcancel", listener, true);
+      window.addEventListener("blur", listener);
+    },
+    _unbindOutsidePointerRelease() {
+      const listener = this._outsidePointerRelease;
+      this._outsidePointerRelease = void 0;
+      if (!listener || typeof document === "undefined") {
+        return;
+      }
+      document.removeEventListener("mouseup", listener, true);
+      document.removeEventListener("touchend", listener, true);
+      document.removeEventListener("touchcancel", listener, true);
+      window.removeEventListener("blur", listener);
+    },
     _simulateMouseUpEvent(e) {
+      this._unbindOutsidePointerRelease();
+      if (!this._map || !this._map._mapPane) {
+        return false;
+      }
       const first = e.touches ? e.touches[0] : e;
       const evt = {
         originalEvent: first,
         target: this._layer
       };
-      if (e.type.indexOf("touch") === -1) {
+      if (e.type.indexOf("touch") === -1 && e.type !== "blur") {
         evt.containerPoint = this._map.mouseEventToContainerPoint(e);
         evt.latlng = this._map.containerPointToLatLng(evt.containerPoint);
+      } else if (this._tempDragCoord) {
+        evt.latlng = this._tempDragCoord;
       }
       this._dragMixinOnMouseUp(evt);
       return false;
@@ -13590,6 +13760,7 @@
       if (e.originalEvent.button > 0) {
         return;
       }
+      this._bindOutsidePointerRelease();
       this._overwriteEventIfItComesFromMarker(e);
       const fromLayerSync = e._fromLayerSync;
       const layersToSyncFound = this._syncLayers("_dragMixinOnMouseDown", e);
@@ -13669,6 +13840,7 @@
         this._simulateMouseMoveEvent,
         this
       );
+      this._unbindOutsidePointerRelease();
       L.DomEvent.off(
         this._map.getContainer(),
         "touchend mouseup",
@@ -13794,13 +13966,13 @@
             for (const key in this._parentLayerGroup) {
               const lg = this._parentLayerGroup[key];
               if (lg.pm) {
-                layersToSync = lg.pm.getLayers(true);
+                layersToSync = layersToSync.concat(lg.pm.getLayers(true));
               }
             }
           }
         }
         if (L.Util.isArray(layersToSync) && layersToSync.length > 0) {
-          layersToSync = layersToSync.filter((layer) => !!layer.pm).filter((layer) => !!layer.pm.options.draggable);
+          layersToSync = Array.from(new Set(layersToSync)).filter((layer) => !!layer.pm).filter((layer) => !!layer.pm.options.draggable);
           layersToSync.forEach((layer) => {
             if (layer !== this._layer && layer.pm[fnc]) {
               layer._snapped = false;
@@ -13967,14 +14139,30 @@
       if (this._rotationCenter) {
         return this._rotationCenter;
       }
-      const polygon = L.polygon(this._layer.getLatLngs(), {
-        stroke: false,
-        fill: false,
-        pmIgnore: true
-      }).addTo(this._layer._map);
-      const center = polygon.getCenter();
-      polygon.removeFrom(this._layer._map);
-      return center;
+      const map = this._layer._map;
+      if (!map) {
+        const bounds = this._layer.getBounds?.();
+        if (bounds?.isValid()) {
+          return bounds.getCenter();
+        }
+        return L.latLng(0, 0);
+      }
+      try {
+        const polygon = L.polygon(this._layer.getLatLngs(), {
+          stroke: false,
+          fill: false,
+          pmIgnore: true
+        }).addTo(map);
+        const center = polygon.getCenter();
+        polygon.removeFrom(map);
+        return center;
+      } catch {
+        const bounds = this._layer.getBounds?.();
+        if (bounds?.isValid()) {
+          return bounds.getCenter();
+        }
+        return map.getCenter();
+      }
     },
     /*
      *
@@ -13986,17 +14174,18 @@
         this.disableRotate();
         return;
       }
+      if (!this._layer.getBounds?.().isValid?.()) {
+        return;
+      }
       if (this.rotateEnabled()) {
         this.disableRotate();
       }
       if (this._layer instanceof L.Rectangle && this._angle === void 0) {
-        this.setInitAngle(
-          calcAngle(
-            this._layer._map,
-            this._layer.getLatLngs()[0][0],
-            this._layer.getLatLngs()[0][1]
-          ) || 0
-        );
+        const ring = this._layer.getLatLngs()[0];
+        if (!ring?.[0] || !ring[1]) {
+          return;
+        }
+        this.setInitAngle(calcAngle(this._layer._map, ring[0], ring[1]) || 0);
       }
       const options = {
         fill: false,
@@ -14048,6 +14237,9 @@
     },
     // angle is clockwise (0-360)
     rotateLayer(degrees) {
+      if (!this._layer._map || !Number.isFinite(degrees)) {
+        return;
+      }
       const oldAngle = this.getAngle();
       const oldLatLngs = this._layer.getLatLngs();
       const rads = degrees * (Math.PI / 180);
@@ -14144,7 +14336,29 @@
       snapVertex: true
     },
     setOptions(options) {
+      if (options && Object.keys(options).length) {
+        this._ownOptions = {
+          ...this._ownOptions || {},
+          ...options
+        };
+      }
+      this._applyOptions(options);
+    },
+    _applyOptions(options) {
       L.Util.setOptions(this, options);
+    },
+    _applyInheritedOptions(options) {
+      if (!options) return;
+      const own = this._ownOptions || {};
+      const inherited = {};
+      for (const key of Object.keys(options)) {
+        if (!Object.prototype.hasOwnProperty.call(own, key)) {
+          inherited[key] = options[key];
+        }
+      }
+      if (Object.keys(inherited).length) {
+        this._applyOptions(inherited);
+      }
     },
     getOptions() {
       return this.options;
@@ -14215,10 +14429,12 @@
       this._layers = this.getLayers();
       this._getMap();
       this._layers.forEach((layer) => this._initLayer(layer));
-      const addThrottle = (e) => {
-        if (e.layer._pmTempLayer) {
-          return;
+      const skipTempLayers = (handler) => (e) => {
+        if (!e.layer._pmTempLayer) {
+          handler(e);
         }
+      };
+      const addThrottle = () => {
         this._layers = this.getLayers();
         const _initLayers = this._layers.filter(
           (layer) => !layer.pm._parentLayerGroup || !(this._layerGroup._leaflet_id in layer.pm._parentLayerGroup)
@@ -14234,25 +14450,22 @@
       };
       this._layerGroup.on(
         "layeradd",
-        L.Util.throttle(addThrottle, 100, this),
+        skipTempLayers(L.Util.throttle(addThrottle, 100, this)),
         this
       );
       this._layerGroup.on(
         "layerremove",
         (e) => {
-          this._removeLayerFromGroup(e.target);
+          this._removeLayerFromGroup(e.layer);
         },
         this
       );
-      const removeThrottle = (e) => {
-        if (e.target._pmTempLayer) {
-          return;
-        }
+      const removeThrottle = () => {
         this._layers = this.getLayers();
       };
       this._layerGroup.on(
         "layerremove",
-        L.Util.throttle(removeThrottle, 100, this),
+        skipTempLayers(L.Util.throttle(removeThrottle, 100, this)),
         this
       );
     },
@@ -14327,9 +14540,9 @@
       layer.pm._parentLayerGroup[id] = this._layerGroup;
     },
     _removeLayerFromGroup(layer) {
-      if (layer.pm && layer.pm._layerGroup) {
+      if (layer.pm && layer.pm._parentLayerGroup) {
         const id = L.Util.stamp(this._layerGroup);
-        delete layer.pm._layerGroup[id];
+        delete layer.pm._parentLayerGroup[id];
       }
     },
     dragging() {
@@ -14410,9 +14623,10 @@
       this._enabled = false;
       this._layer.on("dragend", this._onDragEnd, this);
     },
-    // TODO: remove default option in next major Release
-    enable(options = { draggable: true }) {
-      L.Util.setOptions(this, options);
+    enable(options) {
+      if (options) {
+        this.setOptions(options);
+      }
       if (!this.options.allowEditing || !this._layer._map) {
         this.disable();
         return;
@@ -14593,7 +14807,9 @@
       this._enabled = false;
     },
     enable(options) {
-      L.Util.setOptions(this, options);
+      if (options) {
+        this.setOptions(options);
+      }
       this._map = this._layer._map;
       if (!this._map) {
         return;
@@ -14716,7 +14932,7 @@
         marker.on("dragstart", this._onMarkerDragStart, this);
         marker.on("move", this._onMarkerDrag, this);
         marker.on("dragend", this._onMarkerDragEnd, this);
-        if (!this.options.preventMarkerRemoval) {
+        if (!this.options.preventMarkerRemoval && typeof this.options.removeVertexOn === "string") {
           marker.on(this.options.removeVertexOn, this._removeMarker, this);
         }
       }
@@ -14742,7 +14958,13 @@
       middleMarker.rightM = rightM;
       leftM._middleMarkerNext = middleMarker;
       rightM._middleMarkerPrev = middleMarker;
-      middleMarker.on(this.options.addVertexOn, this._onMiddleMarkerClick, this);
+      if (typeof this.options.addVertexOn === "string") {
+        middleMarker.on(
+          this.options.addVertexOn,
+          this._onMiddleMarkerClick,
+          this
+        );
+      }
       middleMarker.on("movestart", this._onMiddleMarkerMoveStart, this);
       return middleMarker;
     },
@@ -14785,7 +15007,9 @@
     // adds a new marker from a middlemarker
     _addMarker(newM, leftM, rightM) {
       newM.off("movestart", this._onMiddleMarkerMoveStart, this);
-      newM.off(this.options.addVertexOn, this._onMiddleMarkerClick, this);
+      if (typeof this.options.addVertexOn === "string") {
+        newM.off(this.options.addVertexOn, this._onMiddleMarkerClick, this);
+      }
       const latlng = newM.getLatLng();
       const coords = this._layer._latlngs;
       delete newM.leftM;
@@ -14978,6 +15202,9 @@
         marker
       );
       const parent = indexPath.length > 1 ? (0, import_get4.default)(coords, parentPath) : coords;
+      if (!parent?.[index]) {
+        return;
+      }
       latlng.alt = parent[index].alt;
       parent.splice(index, 1, latlng);
       this._layer.setLatLngs(coords);
@@ -15197,14 +15424,13 @@
       this._markers = [];
       this._markers[0] = corners.map(this._createMarker, this);
       [this._cornerMarkers] = this._markers;
-      this._layer.getLatLngs()[0].forEach(
-        (latlng, index) => {
-          const marker = this._cornerMarkers.find((m) => m._index === index);
-          if (marker) {
-            marker.setLatLng(latlng);
-          }
+      const ring = this._layer.getLatLngs()[0];
+      ring?.forEach((latlng, index) => {
+        const marker = this._cornerMarkers.find((m) => m._index === index);
+        if (marker) {
+          marker.setLatLng(latlng);
         }
-      );
+      });
     },
     applyOptions() {
       if (this.options.snappable) {
@@ -15343,16 +15569,13 @@
     // finds the 4 corners of the current bounding box
     // returns array of 4 LatLng objects in this order: Northwest corner, Northeast corner, Southeast corner, Southwest corner
     _findCorners() {
-      if (this._angle === void 0) {
-        this.setInitAngle(
-          calcAngle(
-            this._map,
-            this._layer.getLatLngs()[0][0],
-            this._layer.getLatLngs()[0][1]
-          ) || 0
-        );
-      }
       const latlngs = this._layer.getLatLngs()[0];
+      if (!latlngs?.[0] || !latlngs[1] || !latlngs[2]) {
+        return [];
+      }
+      if (this._angle === void 0) {
+        this.setInitAngle(calcAngle(this._map, latlngs[0], latlngs[1]) || 0);
+      }
       return L.PM.Utils._getRotatedRectangle(
         latlngs[0],
         latlngs[2],
@@ -15373,15 +15596,20 @@
       this._editableOption = "resizeableCircleMarker";
       this._updateHiddenPolyCircle();
     },
-    // TODO: remove default option in next major Release
-    enable(options = {
-      draggable: true,
-      snappable: true
-    }) {
-      L.Util.setOptions(this, options);
+    enable(options) {
+      if (options) {
+        this.setOptions(options);
+      }
       if (this.options.editable) {
         this.options.resizeableCircleMarker = this.options.editable;
         delete this.options.editable;
+      }
+      const own = this._ownOptions;
+      if (own && Object.prototype.hasOwnProperty.call(own, "editable")) {
+        if (!Object.prototype.hasOwnProperty.call(own, "resizeableCircleMarker")) {
+          own.resizeableCircleMarker = own.editable;
+        }
+        delete own.editable;
       }
       if (!this.options.allowEditing || !this._layer._map) {
         this.disable();
@@ -15747,7 +15975,7 @@
       this._updateHiddenPolyCircle();
     },
     enable(options) {
-      L.PM.Edit.CircleMarker.prototype.enable.call(this, options || {});
+      L.PM.Edit.CircleMarker.prototype.enable.call(this, options);
     },
     _extendingEnable() {
     },
@@ -15818,12 +16046,10 @@
     enabled() {
       return this._enabled;
     },
-    // TODO: remove default option in next major Release
-    enable(options = {
-      draggable: true,
-      snappable: true
-    }) {
-      L.Util.setOptions(this, options);
+    enable(options) {
+      if (options) {
+        this.setOptions(options);
+      }
       this._map = this._layer._map;
       if (!this._map) {
         return;
@@ -15870,6 +16096,10 @@
   });
 
   // src/js/Edit/L.PM.Edit.Text.ts
+  var cssClassNames2 = (className) => {
+    const values = Array.isArray(className) ? className : [className];
+    return values.filter((name) => typeof name === "string").flatMap((name) => name.split(" ")).filter(Boolean);
+  };
   L_PM_Edit_default.Text = L_PM_Edit_default.extend({
     _shape: "Text",
     initialize(layer) {
@@ -15877,7 +16107,9 @@
       this._enabled = false;
     },
     enable(options) {
-      L.Util.setOptions(this, options);
+      if (options) {
+        this.setOptions(options);
+      }
       if (!this.textArea) {
         return;
       }
@@ -16064,8 +16296,8 @@
     },
     _initTextMarker() {
       this.textArea = L.PM.Draw.Text.prototype._createTextArea.call(this);
-      if (this.options.className) {
-        const cssClasses = this.options.className.split(" ");
+      const cssClasses = cssClassNames2(this.options.className);
+      if (cssClasses.length) {
         this.textArea.classList.add(...cssClasses);
       }
       const textAreaIcon = L.PM.Draw.Text.prototype._createTextIcon.call(
@@ -16309,6 +16541,10 @@
     circleToPolygon(circle, sides = 60, withBearing = true) {
       const origin = circle.getLatLng();
       const radius = circle.getRadius();
+      if (!Number.isFinite(origin?.lat) || !Number.isFinite(origin?.lng) || !Number.isFinite(radius) || !Number.isFinite(sides) || sides <= 0) {
+        const fallback = Number.isFinite(origin?.lat) && Number.isFinite(origin?.lng) ? origin : L.latLng(0, 0);
+        return L.polygon([fallback, fallback, fallback], circle.options);
+      }
       const polys = createGeodesicPolygon(origin, radius, sides, 0, withBearing);
       const polygon = [];
       for (let i = 0; i < polys.length; i += 1) {
@@ -16349,21 +16585,10 @@
           }
         }
       };
-      if (!layer._pmLastGroupFetch || !layer._pmLastGroupFetch.time || (/* @__PURE__ */ new Date()).getTime() - layer._pmLastGroupFetch.time > 1e3) {
-        loopThroughParents(layer);
-        layer._pmLastGroupFetch = {
-          time: (/* @__PURE__ */ new Date()).getTime(),
-          groups,
-          groupIds
-        };
-        return {
-          groupIds,
-          groups
-        };
-      }
+      loopThroughParents(layer);
       return {
-        groups: layer._pmLastGroupFetch.groups,
-        groupIds: layer._pmLastGroupFetch.groupIds
+        groupIds,
+        groups
       };
     },
     createGeodesicPolygon,
@@ -16373,11 +16598,11 @@
       const run = (path) => (v3, i) => {
         const iRes = path.concat(i);
         if (exact) {
-          if (v3.lat && v3.lat === latlng.lat && v3.lng === latlng.lng) {
+          if ((v3.lat || v3.lat === 0) && v3.lat === latlng.lat && v3.lng === latlng.lng) {
             result = iRes;
             return true;
           }
-        } else if (v3.lat && L.latLng(v3).equals(latlng)) {
+        } else if ((v3.lat || v3.lat === 0) && L.latLng(v3).equals(latlng)) {
           result = iRes;
           return true;
         }
@@ -16436,6 +16661,9 @@
     // Returns the corners of the rectangle with a given rotation
     // degrees: Between marker A and the marker counterclockwise before. Same for marker B
     _getRotatedRectangle(A, B3, rotation, map) {
+      if (!Number.isFinite(rotation)) {
+        rotation = 0;
+      }
       const startPoint = _toPoint(map, A);
       const endPoint = _toPoint(map, B3);
       const theta = rotation * Math.PI / 180;
