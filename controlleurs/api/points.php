@@ -388,12 +388,21 @@ if($req->detail == 'fiche')
   }
 }
 
-// Dans le cas bien spécifique ou l'api ne va renvoyer qu'un seul point,
-// nous stockons son nom pour renvoyer un nom de fichier indiquant le nom de ce point !
-if (count($points_bruts)==1)
+// Le nom de fichier proposé dépend de ce qui est demandé, pas du nombre de points renvoyés :
+// un massif qui n'a qu'un seul point reste "les points du massif"
+if ($req->page == 'point' && count($points_bruts) == 1)
 {
-  $point=reset($points_bruts);
-  $filename=replace_url($point->nom);
+  // Un point demandé : son nom
+  $point = reset($points_bruts);
+  $filename = trim(replace_url($point->nom), '-');
+}
+elseif ($req->page == 'massif' && ctype_digit($req->massif))
+{
+  // Un seul polygone demandé : son nom en préfixe
+  $polygone = infos_polygone($req->massif);
+  $nom_fichier_polygone = empty($polygone->erreur) ? trim(replace_url($polygone->nom_affiche), '-') : '';
+  if ($nom_fichier_polygone !== '')
+    $filename = mb_strtolower($nom_fichier_polygone).'-points-refuges-info';
 }
 
 /****************************** FORMAT VUE ******************************/
