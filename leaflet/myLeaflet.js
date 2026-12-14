@@ -561,31 +561,44 @@ const ControlPolygonsUpload = L.Control.extend({
         const fileText = reader.result
           .replaceAll(/[\n\r\t]/gu, ' ') // Remove CR LF & tabs
           .replaceAll(/ +/gu, ' '), // Remove multiple spaces
-          polygonsCoords = [];
+          polygonsLatLngs = [];
 
         // Json, GeoJson
         for (const match of fileText.matchAll(/"coordinates":([^}]*)/gu)) {
-          const coords = L.GeoJSON.coordsToLatLngs(JSON.parse(match[1]), 2);
-          if (typeof coords[0] === 'object') // Avoid points
-            polygonsCoords.push(coords);
+          const coords = JSON.parse(match[1]);
+
+          switch (typeof coords[0][0][0]) {
+            case 'number': // Polygon or polyLine
+              // Add polygon to the list
+              polygonsLatLngs.push(L.GeoJSON.coordsToLatLngs(coords, 1));
+              break;
+
+            case 'object': // MultiPolygon or MultipolyLine
+              // Add each polygon to the list
+              polygonsLatLngs.push(...L.GeoJSON.coordsToLatLngs(coords, 2));
+              break;
+
+              // Avoid points
+          }
         }
 
         // XML, KML, GML
         for (const match of fileText.matchAll(/coordinates>([0-9,. ]+)/gu))
-          polygonsCoords.push(L.GeoJSON.coordsToLatLngs(
+          polygonsLatLngs.push(L.GeoJSON.coordsToLatLngs(
             JSON.parse('[[' + match[1].trim().replaceAll(' ', '],[') + ']]'), 2
           ));
 
         // GPX
         for (const match of fileText.replaceAll('" /> <trkpt lat="', ' ').replaceAll('" lon="', ',').matchAll(/lat="([0-9,. ]+)/gu))
-          polygonsCoords.push((JSON.parse(
+          polygonsLatLngs.push((JSON.parse(
             '[[' + match[1].trim().replaceAll(' ', '],[') + ']]'
           )));
 
-        if (polygonsCoords.length) {
-          const polygons = L.polygon(polygonsCoords).addTo(map);
+        if (polygonsLatLngs.length) {
+          const polygons = L.polygon(polygonsLatLngs).addTo(map);
           map.fitBounds(polygons.getBounds());
           map.pm.enableGlobalEditMode();
+          //TODO BUG imported polygons cannot be deleted
         } else
           alert('Type de fichier non géré ou ne comportant pas de polygones ni de trace');
 
