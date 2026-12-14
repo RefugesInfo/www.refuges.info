@@ -17,10 +17,17 @@ class cleantalk_antispam_check_payment_status extends \phpbb\cron\task\base
     {
         global $config;
 
-        $result = API::methodNoticePaidTill(
-            $this->config['cleantalk_antispam_apikey'],
-            $config['server_name']
-        );
+        require_once(dirname(dirname(__DIR__)) . '/lib/autoload.php');
+
+        // An uncaught exception would leave phpBB's cron_lock held and stall all cron tasks
+        try {
+            $result = Api::methodNoticePaidTill(
+                $this->config['cleantalk_antispam_apikey'],
+                $config['server_name']
+            );
+        } catch (\Exception $e) {
+            return;
+        }
 
         if (empty($result['error'])) {
             $this->config->set('cleantalk_antispam_show_notice', ($result['show_notice']) ? $result['show_notice'] : 0);
