@@ -1026,7 +1026,7 @@ function choix_icone($point)
     $nom_icone="cabane_white_black";
   
   /* options qui s'ajoutent */
-  if ( $point->id_point_type==$config_wri['id_cabane_non_gardee'] and $point->places==0 )
+  if ( $point->id_point_type==$config_wri['id_cabane_non_gardee'] and isset($point->places) and $point->places==0 ) // places NULL = inconnu, pas zéro
     $nom_icone.="_a48";
 
   if ( ($point->cheminee or $point->poele) and $point->id_point_type==$config_wri['id_cabane_non_gardee'] )
