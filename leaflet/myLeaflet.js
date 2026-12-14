@@ -8,18 +8,6 @@
 /***********
  * Helpers *
  ***********/
-// Remove empty attributes from object
-// Source - https://stackoverflow.com/a/38340730
-function removeEmpty(obj) {
-  return Object.keys(obj)
-    .filter((k) => obj[k]) // Filter empty properties
-    .reduce((acc, k) => {
-        acc[k] = obj[k]; // Add property
-        return acc;
-      }, {} // Start with empty object
-    );
-}
-
 function roundBounds(bounds, decimals) {
   const round = (num) => Number(num.toFixed(decimals)),
     sw = bounds.getSouthWest(),
@@ -71,20 +59,25 @@ class GeoJsonAjaxBboxLayer extends L.MarkerClusterGroup {
   fetchData(url, params = {}, options = {}) {
     // Update arguments
     this._url = url || this._url;
-    this._par = removeEmpty({
+    this._par = {
       ...this._par,
       ...params,
       bbox: roundBounds(this._map.getBounds(), 5).toBBoxString(),
-    });
-    const viewParams = this._viewParams?.(this._map.getZoom()) || {}; // Not kept for the next call
+    };
     this._opt = {
       ...this._opt,
       ...options,
     };
-    const uri = this._url + '?' + new URLSearchParams({
-      ...this._par,
-      ...viewParams,
-    }).toString();
+
+    // Prepare uri
+    const cleanParams = Object.fromEntries(Object.entries(this._par)
+        .filter(([_, v]) => v != null && v !== '') // Remove empty params
+      ),
+      viewParams = this._viewParams?.(this._map.getZoom()) || {}, // Not kept for the next call
+      uri = this._url + '?' + new URLSearchParams({
+        ...cleanParams,
+        ...viewParams,
+      }).toString();
 
     this._abort?.abort(); // A pending request is obsolete
     this._abort = new AbortController();
