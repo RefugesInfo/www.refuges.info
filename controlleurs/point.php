@@ -74,7 +74,6 @@ else // le point est valide
     $trad[$r->type_objet][$r->id_objet][$r->champ] = $r->texte;
     $trad_langue_source[$r->type_objet][$r->id_objet][$r->champ] = $r->langue_source;
   }
-  $vue->traduction_disponible = !empty($trad);
   $vue->langue_affichee = $config_wri['langue_courante'];
 
   // Un champ traduit est suivi de la mention « traduit automatiquement » avec lien vers la page dans la langue d'origine
