@@ -20,4 +20,5 @@ $lang = array_merge($lang, [
       No les dejes aquí ningún mensaje (información, reserva, ...):
       ¡no podrán leerlo!<br />
       Debes contactar con ellos directamente (los datos están en la ficha).',
+  'RI_EMAIL_FOURNISSEUR_BLOQUANT' => 'Live y Hotmail (así como Outlook y MSN) bloquean muy a menudo los correos del foro: le recomendamos encarecidamente que utilice otro proveedor de correo electrónico.',
 ]);
