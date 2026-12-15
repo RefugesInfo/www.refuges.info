@@ -20,10 +20,10 @@ else
 {
   $vue->commentaire=$commentaire;
   $vue->commentaire->texte_affichage=bbcode2html($commentaire->texte,FALSE,FALSE);
-  // Multi-langue : texte traduit dans la langue de la page s'il est à jour (hash_source), original consultable
+  // Multi-langue : texte traduit dans la langue de la page s'il est à jour (hash_source)
   if ($trad = traduction_a_jour_commentaire($commentaire))
   {
-    $vue->commentaire->traduction_auto=html_original_traduction($vue->commentaire->texte_affichage, $trad->langue_source);
+    $vue->commentaire->traduction_auto=html_mention_traduction($trad->langue_source);
     $vue->commentaire->texte_affichage=bbcode2html($trad->texte,FALSE,FALSE);
   }
   $vue->commentaire->lien=lien_point($commentaire,True);

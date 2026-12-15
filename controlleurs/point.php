@@ -77,12 +77,12 @@ else // le point est valide
   $vue->traduction_disponible = !empty($trad);
   $vue->langue_affichee = $config_wri['langue_courante'];
 
-  // Un champ traduit est suivi de la mention « traduit automatiquement » avec accès à l'original
+  // Un champ traduit est suivi de la mention « traduit automatiquement » avec lien vers la page dans la langue d'origine
   foreach (array('proprietaires','acces','remarques') as $champ)
   {
     $vue->$champ = bbcode2html($trad['point'][$id][$champ] ?? $point->$champ);
     if (isset($trad['point'][$id][$champ]))
-      $vue->$champ .= html_original_traduction(bbcode2html($point->$champ), $trad_langue_source['point'][$id][$champ]);
+      $vue->$champ .= html_mention_traduction($trad_langue_source['point'][$id][$champ]);
   }
   $vue->nom_debut_majuscule = protege(mb_ucfirst($point->nom));
   $vue->lien_wiki_explication_type=lien_wiki("fiche-".replace_url($point->nom_type));
@@ -169,7 +169,7 @@ else // le point est valide
   foreach ($vue->commentaires AS $commentaire) {
     if (isset($trad['commentaire'][$commentaire->id_commentaire]['texte']))
     {
-      $commentaire->traduction_auto=html_original_traduction($commentaire->texte_affichage, $trad_langue_source['commentaire'][$commentaire->id_commentaire]['texte']);
+      $commentaire->traduction_auto=html_mention_traduction($trad_langue_source['commentaire'][$commentaire->id_commentaire]['texte']);
       $commentaire->texte_affichage=bbcode2html($trad['commentaire'][$commentaire->id_commentaire]['texte'],FALSE,FALSE);
     }
     // DOM 02/2026 déplacé depuis modele/commentaires sur remarque de Sly

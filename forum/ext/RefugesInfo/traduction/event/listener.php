@@ -18,10 +18,10 @@ class listener implements EventSubscriberInterface
 
   // Libellés de la mention (les 4 langues du pilote ; à passer en fichiers language/ si l'extension est conservée)
   const MENTION = [
-    'en' => ['Auto-translated', 'Automatically translated; click to see the original text'],
-    'de' => ['Automatisch übersetzt', 'Automatisch übersetzt; klicken, um den Originaltext zu sehen'],
-    'it' => ['Trad. auto', 'Tradotto automaticamente; clicca per vedere il testo originale'],
-    'es' => ['Trad. automática', 'Traducido automáticamente; haz clic para ver el texto original'],
+    'en' => 'Auto-translated',
+    'de' => 'Automatisch übersetzt',
+    'it' => 'Trad. auto',
+    'es' => 'Trad. automática',
   ];
 
   protected $db;
@@ -99,13 +99,11 @@ class listener implements EventSubscriberInterface
     return $sujet;
   }
 
-  // Texte traduit déjà rendu + original replié
-  protected function mention($original_html, $src, $langue)
+  // Mention « traduit automatiquement » + code de la langue source, sans lien ni texte d'origine (qui serait indexé : page mélangeant deux langues)
+  protected function mention($src, $langue)
   {
-    [$libelle, $info] = self::MENTION[$langue];
-    return '<details class="traduction_auto" style="margin-top:1em;font-size:.9em"><summary title="'.htmlspecialchars($info).'" style="cursor:pointer;opacity:.7">'
-      .htmlspecialchars($libelle).(ctype_alpha((string)$src) ? ' '.strtoupper($src) : '').'</summary>'
-      .'<div class="traduction_auto_original"'.(ctype_alpha((string)$src) ? ' lang="'.$src.'"' : '').'>'.$original_html.'</div></details>';
+    return '<div class="traduction_auto" style="margin-top:1em;font-size:.9em;opacity:.7">'
+      .htmlspecialchars(self::MENTION[$langue]).(ctype_alpha((string)$src) ? ' '.strtoupper($src) : '').'</div>';
   }
 
 
@@ -250,7 +248,7 @@ class listener implements EventSubscriberInterface
         $compteur = [];
         parse_attachments($topic_data['forum_id'], $traduit, $pieces, $compteur);
       }
-      $post_row['MESSAGE'] = $traduit.$this->mention($post_row['MESSAGE'], $t['src'], $langue);
+      $post_row['MESSAGE'] = $traduit.$this->mention($t['src'], $langue);
     }
     $event['post_row'] = $post_row;
   }
