@@ -1,2 +1,5 @@
-https://github.com/Leaflet/Leaflet.markercluster/releases/tag/v1.4.1
-Download the v1.4.1 release (with all files)
+https://github.com/Leaflet/Leaflet.markercluster/releases/tag/v2.0.0
+Download Source code (zip) 
+Run nodejs
+call npm run build
+copy /dist/... on refuges.info website & repository
