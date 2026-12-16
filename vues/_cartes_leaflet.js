@@ -44,10 +44,6 @@ function controlesComuns(map) {
       imperial: false,
     }),
 
-    L.control.coordinates({
-      position: 'bottomleft',
-    }),
-
     new L.Control.Geocoder({
       position: 'topleft',
       placeholder: textes_cartes.recherche, // La recherche porte sur des lieux, pas sur les points du site

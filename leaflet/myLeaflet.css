@@ -3,37 +3,14 @@
  * © Dominique Cavailhez 2026                      *
  ***************************************************/
 
-.leaflet-control-coordinates,
 .leaflet-control-geocoder input {
   /* For dark mode */
   color: black;
 }
 
 /* Do not display a layer control that has no options */
-.leaflet-control-layers:not(:has(label)),
-/* Prevents the coordinate panel from being displayed when it contains no data */
-.leaflet-control-coordinates:has(span:empty) {
+.leaflet-control-layers:not(:has(label)) {
   display: none;
-}
-
-/* Coordinate panel: the white background follows the content, so that the empty panel stays invisible
-   in browsers without :has() (Firefox < 121), where the rule above is ignored */
-div.leaflet-control-coordinates {
-  background: transparent;
-}
-
-div.leaflet-control-coordinates .uiElement.label,
-div.leaflet-control-coordinates .uiElement.input {
-  margin: 0;
-}
-
-div.leaflet-control-coordinates .label span:not(:empty),
-div.leaflet-control-coordinates .input:not(.uiHidden) {
-  display: inline-block;
-  margin: 0;
-  padding: 4px;
-  border-radius: 5px;
-  background: rgba(255, 255, 255, .8);
 }
 
 /* VECTOR LAYERS */
