@@ -7,7 +7,7 @@ add_lib('_volet_carte.css');
 
 // Tables servant à la construction du sélecteur de couches
 $vue->types_points = [];
-foreach (types_point_affichables() as $pt) {
+foreach (infos_base()->types_point as $pt) {
   $vue->types_points[] = [
     'id' => $pt->id_point_type,
     'hebergement' => in_array($pt->id_point_type, $config_wri['tout_type_refuge']),

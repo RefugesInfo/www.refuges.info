@@ -219,7 +219,7 @@ form#form_point .booleen label {
   padding-left: 5px;
 }
 
-form#form_export label {
+form#form_export #types_nouvelles label {
   clear: none;
   float: left;
   width: 16em;

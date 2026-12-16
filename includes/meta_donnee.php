@@ -29,15 +29,4 @@ function infos_base () {
   return $r ;
 }
 
-function types_point_affichables()
-{
-  global $pdo;
-
-  $sql = "SELECT *
-          FROM point_type
-          WHERE point_type.pas_afficher=0
-          ORDER BY importance DESC";
-  $q = $pdo->query( $sql );
-  return $q->fetchAll();
-}
 

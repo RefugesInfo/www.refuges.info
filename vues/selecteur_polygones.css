@@ -15,15 +15,16 @@
   align-items: center;
   gap: 0.3em;
   padding: 0.3em;
-  background: #fff;
-  border: 1px solid #b5b5b5;
-  border-radius: 6px;
+  background: var(--couleur_titre);
+  border: 1.5px solid var(--couleur_decoration_titres);
+  border-radius: 7px;
   cursor: text;
+  transition: border-color 0.18s, box-shadow 0.18s;
 }
 
 .selecteur_polygones_boite:focus-within {
-  border-color: #4a7c3a;
-  box-shadow: 0 0 0 2px rgba(74, 124, 58, 0.2);
+  border-color: var(--couleur_lien);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--couleur_lien) 22%, transparent);
 }
 
 .selecteur_polygones_choix {
@@ -35,10 +36,10 @@
   align-items: center;
   gap: 0.3em;
   padding: 0.1em 0.3em 0.1em 0.7em;
-  background: #e3efdc;
-  border: 1px solid #a9c79b;
+  background: var(--couleur_lien);
+  border: 1.5px solid var(--couleur_lien);
   border-radius: 999px;
-  color: #23401a;
+  color: white;
 }
 
 .selecteur_polygones_pilule button {
@@ -56,7 +57,7 @@
 }
 
 .selecteur_polygones_pilule button:hover {
-  background: #c5dcb9;
+  background: rgba(255, 255, 255, 0.25);
 }
 
 .selecteur_polygones_boite input[type="text"] {
@@ -79,9 +80,9 @@
   right: 0;
   max-height: 22em; /* 10 lignes */
   overflow-y: auto;
-  background: #fff;
-  border: 1px solid #b5b5b5;
-  border-radius: 6px;
+  background: var(--couleur_titre);
+  border: 1.5px solid var(--couleur_decoration_titres);
+  border-radius: 7px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
 }
 
@@ -99,14 +100,14 @@
   align-items: baseline;
   gap: 0.5em;
   padding: 0.5em 0.6em;
-  border-bottom: 1px solid #ececec;
+  border-bottom: 1px solid color-mix(in srgb, var(--couleur_decoration_titres) 25%, transparent);
   cursor: pointer;
 }
 
 .selecteur_polygones_option::before {
   content: "";
   flex: 0 0 1em;
-  color: #4a7c3a;
+  color: var(--couleur_lien);
   font-weight: bold;
 }
 
@@ -115,7 +116,7 @@
 }
 
 .selecteur_polygones_option.active {
-  background: #e3efdc;
+  background: color-mix(in srgb, var(--couleur_lien) 18%, transparent);
 }
 
 .selecteur_polygones_option small {
@@ -130,34 +131,4 @@
   padding: 0.5em 0.6em;
   font-style: italic;
   opacity: 0.7;
-}
-
-@media (prefers-color-scheme: dark) {
-  .selecteur_polygones_boite,
-  .selecteur_polygones_liste {
-    background: #333;
-    border-color: #555;
-  }
-
-  .selecteur_polygones_pilule {
-    background: #2c4423;
-    border-color: #4a7c3a;
-    color: #dcebd4;
-  }
-
-  .selecteur_polygones_pilule button:hover {
-    background: #3d5e31;
-  }
-
-  .selecteur_polygones_option {
-    border-bottom-color: #444;
-  }
-
-  .selecteur_polygones_option::before {
-    color: #9ccb8a;
-  }
-
-  .selecteur_polygones_option.active {
-    background: #194459;
-  }
 }

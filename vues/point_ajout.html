@@ -9,22 +9,22 @@
     </dl>
   <?php } ?>
 
-  <form id="cree_point" action="<?=url_langue('/point_formulaire_modification/')?>">
+  <form id="cree_point" class="formulaire_arrondi" action="<?=url_langue('/point_formulaire_modification/')?>">
     <fieldset>
       <legend><?=_("Ajouter un·e :")?></legend>
-      <fieldset class="booleen">
+      <fieldset class="pilules_choix">
       <?php
         $premier = true;
-        foreach ($vue->types_point_affichables AS $type_point_affichable) {
-          $cle_type = replace_url($type_point_affichable->nom_type);
+        foreach ($vue->types_point AS $type_point) {
+          $cle_type = replace_url($type_point->nom_type);
           $icone_type = isset($vue->icones[$cle_type]) ? $vue->icones[$cle_type] : null;
           $coche = $premier ? 'checked' : '';
           $premier = false;
       ?>
-        <input type="radio" name="id_point_type" id="type_<?=$type_point_affichable->id_point_type?>" value="<?=$type_point_affichable->id_point_type?>" <?=$coche?>>
-        <label for="type_<?=$type_point_affichable->id_point_type?>">
+        <input type="radio" name="id_point_type" id="type_<?=$type_point->id_point_type?>" value="<?=$type_point->id_point_type?>" <?=$coche?>>
+        <label for="type_<?=$type_point->id_point_type?>">
           <?php if ($icone_type) { ?><img src="/images/icones/svg.php?nom=<?=htmlspecialchars($icone_type)?>" alt="" width="20" height="20"><?php } ?>
-          <?=htmlspecialchars(_($type_point_affichable->nom_type))?>
+          <?=htmlspecialchars(_($type_point->nom_type))?>
         </label>
       <?php } ?>
       </fieldset>

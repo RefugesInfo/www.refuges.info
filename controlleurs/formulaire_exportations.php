@@ -8,6 +8,8 @@ require_once ("bdd.php");
 require_once ("meta_donnee.php");
 require_once ("polygone.php");
 
+add_lib('style_formulaire.css');
+
 $vue->titre=_("Téléchargement et exportation de la base refuges.info");
 
 // FIXME sly: à découper en deux fichiers pour plus de lisibilité comme on se "post" les informations à soit même, on vérifie dans quel cas on est
@@ -23,6 +25,7 @@ if (!isset($_REQUEST['validation'])) // rien de valider, formulaire vierge
     $vue->types_de_point->$index = new stdClass;
     $vue->types_de_point->$index->nom_type = $type_de_point->nom_type;
     $vue->types_de_point->$index->id_point_type = $type_de_point->id_point_type;
+    $vue->types_de_point->$index->icone = $config_wri['correspondance_type_icone'][replace_url($type_de_point->nom_type)] ?? null;
     if ( in_array($type_de_point->id_point_type, $config_wri['tout_type_d_abri']) )
       $vue->types_de_point->$index->checked = true;
   }

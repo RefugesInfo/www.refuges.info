@@ -16,6 +16,7 @@
 form#comment input[type=text],
 form#comment.modification_commentaire input[type=datetime-local],
 form#comment.modification_commentaire select,
+form.formulaire_arrondi select,
 form#comment .textarea_large {
   border: 1.5px solid var(--couleur_decoration_titres);
   border-radius: 7px;
@@ -35,6 +36,7 @@ form#comment .textarea_large {
 form#comment input[type=text]:focus,
 form#comment.modification_commentaire input[type=datetime-local]:focus,
 form#comment.modification_commentaire select:focus,
+form.formulaire_arrondi select:focus,
 form#comment .textarea_large:focus {
   outline: none;
   border-color: var(--couleur_lien);
@@ -47,7 +49,7 @@ form#comment .textarea_large:focus {
 form#comment input[type=submit],
 form#comment input[type=reset],
 form#comment.modification_commentaire button,
-form#cree_point input[type=submit] {
+form.formulaire_arrondi input[type=submit] {
   border-radius: 7px;
   padding: 0.5em 1.6em;
   font-size: 1em;
@@ -65,7 +67,7 @@ form#cree_point input[type=submit] {
 form#comment input[type=submit]:hover,
 form#comment input[type=reset]:hover,
 form#comment.modification_commentaire button:hover,
-form#cree_point input[type=submit]:hover {
+form.formulaire_arrondi input[type=submit]:hover {
   opacity: 0.82;
   transform: translateY(-1px);
 }
@@ -74,7 +76,7 @@ form#cree_point input[type=submit]:hover {
 form#comment input[type=submit]:active,
 form#comment input[type=reset]:active,
 form#comment.modification_commentaire button:active,
-form#cree_point input[type=submit]:active {
+form.formulaire_arrondi input[type=submit]:active {
   transform: translateY(0);
 }
 
@@ -84,7 +86,7 @@ form#form_point .booleen label,
 form#comment label[for=demande_correction],
 form#comment .pilule_fichier,
 form#comment.modification_commentaire .rotation label,
-form#cree_point .booleen label {
+form.formulaire_arrondi .pilules_choix label {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -105,14 +107,14 @@ form#form_point .booleen label:hover,
 form#comment label[for=demande_correction]:hover,
 form#comment .pilule_fichier:hover,
 form#comment.modification_commentaire .rotation label:hover,
-form#cree_point .booleen label:hover {
+form.formulaire_arrondi .pilules_choix label:hover {
   border-color: var(--couleur_lien);
   background: color-mix(in srgb, var(--couleur_legende) 70%, transparent);
 }
 
 /* Radio/checkbox natif masqué dans toutes les pilules (accessible via label) */
 form#form_point .booleen input[type=radio],
-form#cree_point .booleen input[type=radio] {
+form.formulaire_arrondi .pilules_choix input {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -581,10 +583,11 @@ form#comment .zone_depot_fichier.a_un_fichier .apercu_photo {
 
 
 /* ================================================================
-   4. Formulaire de choix de type de point (form#cree_point)
+   4. Formulaires simples : blocs arrondis et choix en pilules (form.formulaire_arrondi)
+   Ajout d'un point, exportation. Les pilules : <div class="pilules_choix">, avec des paires input + label[for]
    ================================================================ */
 
-form#cree_point > fieldset {
+form.formulaire_arrondi > fieldset {
   border: 1.5px solid var(--couleur_decoration_titres);
   border-radius: 10px;
   padding: 0.9em 1.1em;
@@ -593,14 +596,14 @@ form#cree_point > fieldset {
   box-sizing: border-box;
 }
 
-form#cree_point > fieldset > legend {
+form.formulaire_arrondi > fieldset > legend {
   font-weight: bold;
   font-size: 0.95em;
   padding: 0 0.3em;
   color: var(--couleur_texte);
 }
 
-form#cree_point fieldset.booleen {
+form.formulaire_arrondi .pilules_choix {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75em;
@@ -610,19 +613,42 @@ form#cree_point fieldset.booleen {
 }
 
 /* Pilule active */
-form#cree_point .booleen input[type=radio]:checked + label {
+form.formulaire_arrondi .pilules_choix input:checked + label {
   background: var(--couleur_lien);
   border-color: var(--couleur_lien);
   color: white;
 }
 
-form#cree_point .booleen input[type=radio]:checked + label:hover {
+form.formulaire_arrondi .pilules_choix input:checked + label:hover {
   background: var(--couleur_lien);
   opacity: 0.88;
 }
 
+/* Annule les floats hérités de style_pages.css (form.wri) */
+form.formulaire_arrondi .pilules_choix label {
+  float: none;
+  clear: none;
+}
+
+form.formulaire_arrondi select {
+  max-width: 100%;
+}
+
+/* Petits boutons "tout cocher / tout décocher" dans une légende */
+form.formulaire_arrondi legend button {
+  border: 1.5px solid var(--couleur_decoration_titres);
+  border-radius: 7px;
+  background: var(--couleur_titre);
+  color: var(--couleur_lien);
+  cursor: pointer;
+}
+
+form.formulaire_arrondi legend button:hover {
+  border-color: var(--couleur_lien);
+}
+
 /* Focus clavier */
-form#cree_point .booleen input[type=radio]:focus-visible + label {
+form.formulaire_arrondi .pilules_choix input:focus-visible + label {
   outline: 2px solid var(--couleur_lien);
   outline-offset: 2px;
 }
