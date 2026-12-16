@@ -219,12 +219,6 @@ form#form_point .booleen label {
   padding-left: 5px;
 }
 
-form#form_export #types_nouvelles label {
-  clear: none;
-  float: left;
-  width: 16em;
-}
-
 #form_export fieldset fieldset:hover {
   /* deco sur le fieldset actif, pour bien le differencier des autres */
   border: thin dotted var(--couleur_texte);

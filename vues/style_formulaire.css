@@ -49,7 +49,8 @@ form#comment .textarea_large:focus {
 form#comment input[type=submit],
 form#comment input[type=reset],
 form#comment.modification_commentaire button,
-form.formulaire_arrondi input[type=submit] {
+form.formulaire_arrondi input[type=submit],
+form.formulaire_arrondi button[type=submit] {
   border-radius: 7px;
   padding: 0.5em 1.6em;
   font-size: 1em;
@@ -67,7 +68,8 @@ form.formulaire_arrondi input[type=submit] {
 form#comment input[type=submit]:hover,
 form#comment input[type=reset]:hover,
 form#comment.modification_commentaire button:hover,
-form.formulaire_arrondi input[type=submit]:hover {
+form.formulaire_arrondi input[type=submit]:hover,
+form.formulaire_arrondi button[type=submit]:hover {
   opacity: 0.82;
   transform: translateY(-1px);
 }
@@ -76,7 +78,8 @@ form.formulaire_arrondi input[type=submit]:hover {
 form#comment input[type=submit]:active,
 form#comment input[type=reset]:active,
 form#comment.modification_commentaire button:active,
-form.formulaire_arrondi input[type=submit]:active {
+form.formulaire_arrondi input[type=submit]:active,
+form.formulaire_arrondi button[type=submit]:active {
   transform: translateY(0);
 }
 

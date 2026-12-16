@@ -2326,3 +2326,6 @@ msgstr "Non hai selezionato nessun tipo di punto, torna indietro per completare 
 
 msgid "Restreindre aux lieux suivants :"
 msgstr "Limita ai seguenti luoghi:"
+
+msgid "Pour quels types de points ?"
+msgstr "Per quali tipi di punti?"

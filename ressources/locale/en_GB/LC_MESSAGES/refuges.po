@@ -2696,3 +2696,6 @@ msgstr "You have not selected any point type, go back to complete the form"
 
 msgid "Restreindre aux lieux suivants :"
 msgstr "Restrict to the following places:"
+
+msgid "Pour quels types de points ?"
+msgstr "For which types of points?"

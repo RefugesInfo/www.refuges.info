@@ -33,5 +33,5 @@
     <?php } ?>
   </div>
 
-  <a href="<?=url_langue('/nouvelles/')?>?nombre=<?=$vue->nombre?>&amp;quoi=<?=$vue->types_nouvelles?><?=$vue->ids_polygones ?? ''?>"><?=_("(En voir 100 de plus...)")?></a>
+  <a href="<?=url_langue('/nouvelles/')?>?nombre=<?=$vue->nombre?>&amp;quoi=<?=htmlspecialchars($vue->types_nouvelles)?><?=$vue->ids_polygones ?? ''?><?=$vue->types_points?>"><?=_("(En voir 100 de plus...)")?></a>
 </div>

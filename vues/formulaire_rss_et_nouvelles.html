@@ -5,36 +5,33 @@
   <h3><?=$vue->titre?></h3>
   <!-- ======= Formulaire ===== -->
 
-  <form class="wri" id='form_export' method='post' action="<?=url_langue('/formulaire_rss_et_nouvelles_validation/')?>">
-    <fieldset id="types_nouvelles">
-      <legend><?=_("Choix des nouvelles à afficher")?>
-        <button type='button' onclick="checkboites('types_nouvelles',true); return false;">☒</button>
-        <button type='button' onclick="checkboites('types_nouvelles',false); return false;">☐</button>
+  <form class="wri formulaire_arrondi" id='form_export' method='post' action="<?=url_langue('/formulaire_rss_et_nouvelles_validation/')?>">
+    <fieldset id="types_point">
+      <legend><?=_("Pour quels types de points ?")?>
+        <button type='button' onclick="checkboites('types_point',true); return false;">☒</button>
+        <button type='button' onclick="checkboites('types_point',false); return false;">☐</button>
       </legend>
-      <label>
-        <input type='checkbox' name='types_de_nouvelles[]' value='commentaires' checked="checked" />
-          <?=_("Commentaires")?>
-      </label>
-      <label>
-        <input type='checkbox' name='types_de_nouvelles[]' value='forums' />
-          <?=_("Messages des forums")?>
-      </label>
-      <label>
-        <input type='radio' name='types_de_nouvelles[]' value='refuges' checked="checked" />
-          <?=_("Ajouts de refuges et cabanes")?>
-      </label>
-      <label>
-        <input type='radio' name='types_de_nouvelles[]' value='points_d_eau' checked="checked" />
-          <?=_("Ajouts de points d'eau")?>
-      </label>
-      <label>
-        <input type='radio' name='types_de_nouvelles[]' value='abris_naturels' checked="checked" />
-          <?=_("Ajouts d'abris naturels")?>
-      </label>
-      <label>
-        <input type='radio' name='types_de_nouvelles[]' value='points' checked="checked" />
-          <?=_("Ajouts de points")?>
-      </label>
+      <div class="pilules_choix">
+        <?php foreach ($vue->types_de_point as $type_point) { ?>
+        <input type='checkbox' id='type_<?=$type_point->id_point_type?>' name='id_point_type[]' value='<?=$type_point->id_point_type?>' checked="checked" />
+        <label for='type_<?=$type_point->id_point_type?>'>
+          <?php if ($type_point->icone) { ?><img src="/images/icones/svg.php?nom=<?=htmlspecialchars($type_point->icone)?>" alt="" width="20" height="20"><?php } ?>
+          <?=_($type_point->nom_type)?>
+        </label>
+        <?php } ?>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><?=_("Choix des nouvelles à afficher")?></legend>
+      <div class="pilules_choix">
+        <input type='checkbox' id='nouvelles_points' name='types_de_nouvelles[]' value='points' checked="checked" />
+        <label for='nouvelles_points'><?=_("Ajouts de points")?></label>
+        <input type='checkbox' id='nouvelles_commentaires' name='types_de_nouvelles[]' value='commentaires' checked="checked" />
+        <label for='nouvelles_commentaires'><?=_("Commentaires")?></label>
+        <input type='checkbox' id='nouvelles_forums' name='types_de_nouvelles[]' value='forums' />
+        <label for='nouvelles_forums'><?=_("Messages des forums")?></label>
+      </div>
     </fieldset>
 
     <!-- Choix des zones massifs -->

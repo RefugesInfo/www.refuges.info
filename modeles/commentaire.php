@@ -31,6 +31,7 @@ $conditions->avec_commentaires_modele=True -> Très spécifique, pour avoir auss
 $conditions->avec_points_caches=True : Par défaut, False : les commentaires des points cachés ne sont pas retournés
 
 $conditions->ids_polygones -> commentaires ayant eu lieu sur un point appartenant aux polygones d'id fournis
+$conditions->ids_types_point -> commentaires ayant eu lieu sur un point d'un des types d'id fournis
 
 
 Renvoi un tableau contenant des objets commentaires sous cette forme :
@@ -85,6 +86,12 @@ function infos_commentaires ($conditions)
       return erreur(sprintf(_("Le paramètre donné pour les ids des commentaires n'est pas valide. Reçu : %s"), $conditions->ids_commentaires));
     else
       $conditions_sql.=" AND id_commentaire IN ($conditions->ids_commentaires)";
+
+  if (!empty($conditions->ids_types_point))
+    if (!verif_multiples_entiers($conditions->ids_types_point))
+      return erreur(sprintf(_("Le paramètre donné pour les ids des types de points n'est pas valide, reçu : %s"), $conditions->ids_types_point));
+    else
+      $conditions_sql.=" AND EXISTS (SELECT 1 FROM points points_filtre WHERE points_filtre.id_point=commentaires.id_point AND points_filtre.id_point_type IN ($conditions->ids_types_point))";
 
   if (!empty($conditions->avec_photo))
     $conditions_sql.=" AND photo_existe=1";

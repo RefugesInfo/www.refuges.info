@@ -14,13 +14,19 @@ else
 
 $vue->types_nouvelles = $_GET ['quoi'] ??  'points,forums,commentaires';
 if (!empty($_GET ['ids_polygones']))
-  $vue->ids_polygones = "&amp;ids_polygones=" . $_GET ['ids_polygones'];
+  $vue->ids_polygones = "&amp;ids_polygones=" . htmlspecialchars($_GET ['ids_polygones']);
+
+// Liste d'ids de types de points, absente ou incorrecte : tous les types
+$ids_types_point = $_GET['types_points'] ?? '';
+if (!is_string($ids_types_point) or !preg_match('/^[0-9]+(,[0-9]+)*$/', $ids_types_point))
+  $ids_types_point = "";
+$vue->types_points = $ids_types_point === "" ? "" : "&amp;types_points=" . $ids_types_point;
 
 // Pour une raison qui m'échappe, le robot google appel cette page avec nombre=56200 puis 56300 puis 56400, quelle qu'en soit la raison, soyons raisonnable, aucune raison d'appeler cette page avec autant, ça va rendre une page html gigantesque !
 if ($nombre > 2000 )
   $nombre = 2000;
 
-$vue->nouvelles = nouvelles ($nombre,$vue->types_nouvelles,$_GET['ids_polygones'] ?? Null);
+$vue->nouvelles = nouvelles ($nombre,$vue->types_nouvelles,$_GET['ids_polygones'] ?? Null,True,null,$ids_types_point);
 
 // Le modèle des nouvelles a rencontré une erreur
 if (!empty($vue->nouvelles->erreur))

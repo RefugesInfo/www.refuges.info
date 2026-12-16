@@ -57,7 +57,8 @@ elle prends minimum 2 paramêtres : $nombre nouvelles à sortir au total, la ou 
 
  * Les categories: séparées par "," comme "forum,refuges" pour les nouveaux messages forum et les nouveaux refuges a la fois
    A disposition : commentaires,refuges,points,forums
- * 3ème paramètre : Le ou les ID du/des polygones n'est effectif que sur les commentaires et les points (pas sur le forum)
+ * 3ème paramètre : Le ou les ID du/des polygones auxquels doivent appartenir les points concernés (ajouts, commentaires et messages forum)
+ * 6ème paramètre : Le ou les ID du/des types des points concernés (ajouts, commentaires et messages forum), vide = tous
    Possibilité de mettre une liste d'ids séparés par une virgule : utilisée uniquement par le flux RSS mais en 2025 j'ai bon espoir d'en faire un critère de filtre pour la page des nouvelles qui devient de plus en plus énorme les mois de rando (tant mieux pour le site, difficile à suivre pour les modérateurs)
 
 NOTE sly : Conseils d'utilisation : Utiliser cette fonction n'a de sens que lorsqu'on veut mélanger plusieurs sources de natures différentes
@@ -66,7 +67,7 @@ infos_xxxx( ) sont plus appropriées et performantes.)
 Car lorsque l'on demande 100 nouvelles on ne peut pas utiliser efficacement le LIMIT en SQL, en effet, comme c'est fait en plusieurs requêtes, on ne sait pas à l'avance comment on atteindra la limite, on est donc obligé de demander 100 de chaque catégories pour finalement ne prendre que les 100 plus récentes.
 ***************************************/
 
-function nouvelles($nombre,$type,$ids_polygones="",$lien_locaux=True,$req=null)
+function nouvelles($nombre,$type,$ids_polygones="",$lien_locaux=True,$req=null,$ids_types_point="")
 {
   global $config_wri,$pdo;
   $conditions = new stdClass;
@@ -92,6 +93,7 @@ function nouvelles($nombre,$type,$ids_polygones="",$lien_locaux=True,$req=null)
           $conditions_commentaires->avec_photo=$req->avec_photo;
 
         $conditions_commentaires->ids_polygones=$ids_polygones ?? Null;
+        $conditions_commentaires->ids_types_point=$ids_types_point;
 
         $commentaires=infos_commentaires($conditions_commentaires);
         if ($commentaires->erreur??'')
@@ -125,6 +127,8 @@ function nouvelles($nombre,$type,$ids_polygones="",$lien_locaux=True,$req=null)
       case "abris_naturels": $conditions->ids_types_point=$conditions->ids_types_point ?? $config_wri['id_abri_naturel'];
       case "refuges": $conditions->ids_types_point=$conditions->ids_types_point ?? implode(',',$config_wri['tout_type_refuge']);
       case "points":
+        if (!empty($ids_types_point))
+          $conditions->ids_types_point=$conditions->ids_types_point ?? $ids_types_point;
         $conditions->ordre="points.date_creation DESC";
         $conditions->ordre_polygone="polygone_type.ordre_taille DESC"; // départage de l'ordre des polygones d'un même point, appliqué seulement une fois la jointure polygones faite (voir modeles/point.php)
         $conditions->limite=$nombre;
@@ -162,6 +166,8 @@ function nouvelles($nombre,$type,$ids_polygones="",$lien_locaux=True,$req=null)
         $conditions_messages_forum = new stdclass();
         $conditions_messages_forum->limite=$nombre;
         $conditions_messages_forum->ids_forum=$config_wri['ids_forum_pour_les_nouvelles'];
+        $conditions_messages_forum->ids_polygones=$ids_polygones;
+        $conditions_messages_forum->ids_types_point=$ids_types_point;
 
         $commentaires_forum=messages_du_forum($conditions_messages_forum);
 

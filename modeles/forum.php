@@ -139,6 +139,8 @@ Derniers messages du forum
 $conditions->limite : nombre maximum de messages retournés
 $conditions->ordre : exemple "date"
 $conditions->ids_forum : (5 ou 4,7,8) pour restreindre la provenance des messages
+$conditions->ids_types_point : (7 ou 7,10) seulement les messages des topics d'un point d'un de ces types
+$conditions->ids_polygones : (352 ou 352,3277) seulement les messages des topics d'un point situé dans un de ces polygones
 ************************************************************************/
 // jmb: return un tableau vide au lieu d'un undefined si aucun message
 function messages_du_forum($conditions)
@@ -151,6 +153,22 @@ function messages_du_forum($conditions)
       return erreur(sprintf(_("Le paramètre donné pour les ids des forum dont on veut les messages n'est pas valide. Reçu : %s"), $conditions->ids_forum));
     else
       $quels_ids.="AND phpbb3_topics.forum_id in ($conditions->ids_forum)";
+
+  $conditions_point="";
+  if (!empty($conditions->ids_types_point))
+    if (!verif_multiples_entiers($conditions->ids_types_point))
+      return erreur(sprintf(_("Le paramètre donné pour les ids des types de points n'est pas valide, reçu : %s"), $conditions->ids_types_point));
+    else
+      $conditions_point.=" AND points.id_point_type IN ($conditions->ids_types_point)";
+
+  if (!empty($conditions->ids_polygones))
+    if (!verif_multiples_entiers($conditions->ids_polygones))
+      return erreur(sprintf(_("Le paramètre donné pour les ids des polygones n'est pas valide, reçu : %s"), $conditions->ids_polygones));
+    else
+      $conditions_point.=" AND EXISTS (SELECT 1 FROM polygones WHERE polygones.id_polygone IN ($conditions->ids_polygones) AND ST_Within(points.geom,polygones.geom))";
+
+  if ($conditions_point!="")
+    $quels_ids.="\n  AND EXISTS (SELECT 1 FROM points WHERE points.topic_id=phpbb3_topics.topic_id AND points.modele!=1$conditions_point)";
 
   if ( empty($conditions->ordre ))
     $conditions->ordre="date DESC";

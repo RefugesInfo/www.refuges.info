@@ -15,6 +15,9 @@ NOTE : Ce formulaire est proche de l'exportation des points, peut-être qu'on po
 require_once ("wiki.php");
 require_once ("bdd.php");
 require_once ("polygone.php");
+require_once ("meta_donnee.php");
+
+add_lib('style_formulaire.css');
 
 if (empty($_GET['choix']) or $_GET['choix'] == 'flux_rss' )
 {
@@ -28,6 +31,11 @@ else
  $vue->titre_bouton=_("Obtenir un lien vers les nouvelles demandées");
  $vue->code_bouton="nouvelles";
 }
+
+// LES TYPES DE POINTS, tous cochés par défaut ============
+$vue->types_de_point = infos_base()->types_point;
+foreach ($vue->types_de_point as $type_de_point)
+  $type_de_point->icone = $config_wri['correspondance_type_icone'][replace_url($type_de_point->nom_type)] ?? null;
 
 // LES MASSIFS/ZONES ======================================
 $options_selecteur = new stdClass;
