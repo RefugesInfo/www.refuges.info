@@ -732,8 +732,6 @@ class IGNTileLayer extends L.tileLayer {
         [-75, -180],
         [81, 180],
       ],
-      attribution: '<a href="https://www.geoportail.gouv.fr/">IGN Geoportail</a>',
-
       ...options,
     });
   }
