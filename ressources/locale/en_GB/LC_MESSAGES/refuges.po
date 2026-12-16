@@ -2666,3 +2666,30 @@ msgstr "Fully enclosed"
 #: modeles/point.php
 msgid ". . . voir les autres."
 msgstr ". . . see the others."
+
+msgid "Massif, pays, département, région…"
+msgstr "Mountain range, country, department, region…"
+
+msgid "Tous les massifs"
+msgstr "All mountain ranges"
+
+msgid "Retirer"
+msgstr "Remove"
+
+msgid "… et %s autres, précisez votre recherche"
+msgstr "… and %s more, refine your search"
+
+msgid "%s massifs"
+msgstr "%s mountain ranges"
+
+msgid "%s (tous les massifs)"
+msgstr "%s (all mountain ranges)"
+
+msgid "%1$s (%2$s massifs sur %3$s)"
+msgstr "%1$s (%2$s of %3$s mountain ranges)"
+
+msgid "Ce champ de sélection nécessite JavaScript."
+msgstr "This selection field requires JavaScript."
+
+msgid "Vous n'avez sélectionné aucun type de point, revenez en arrière pour compléter le formulaire"
+msgstr "You have not selected any point type, go back to complete the form"

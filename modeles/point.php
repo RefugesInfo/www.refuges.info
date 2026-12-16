@@ -146,7 +146,16 @@ function infos_points($conditions)
       return erreur(sprintf(_("Le paramètre donné pour les ids des polygones n'est pas valide, reçu : %s"), $conditions->ids_polygones));
     else
     {
-      $tables_en_plus.=" INNER JOIN polygones ON ( ST_Within(points.geom,polygones.geom) AND polygones.id_polygone IN ($conditions->ids_polygones)   ) ";
+      // Plusieurs polygones = un OU. Ils peuvent se chevaucher (France et Isère) : on ne joint alors que le premier qui contient
+      // le point, sinon le point sortirait une fois par polygone et compterait plusieurs fois dans $conditions->limite
+      if (str_contains((string) $conditions->ids_polygones, ','))
+        $tables_en_plus.=" INNER JOIN LATERAL (
+          SELECT ".$config_wri['champs_table_polygones']." FROM polygones
+          WHERE ST_Within(points.geom,polygones.geom) AND polygones.id_polygone IN ($conditions->ids_polygones)
+          LIMIT 1
+        ) polygones ON true ";
+      else
+        $tables_en_plus.=" INNER JOIN polygones ON ( ST_Within(points.geom,polygones.geom) AND polygones.id_polygone IN ($conditions->ids_polygones)   ) ";
       // 2026-09 sly : si avec_liste_polygones est aussi demandé, la 2ème requête (voir plus bas) remplace de toute
       // façon $tables_en_plus par une jointure sur polygones2 et se sert de $champs_polygones à ce moment-là ;
       // l'alias "polygones" (singulier) n'existe alors plus, ces colonnes ne seraient plus valides en SQL.

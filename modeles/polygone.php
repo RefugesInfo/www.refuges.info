@@ -205,6 +205,75 @@ function infos_polygone($id_polygone,$avec_geometrie=False,$avec_enveloppe=False
   return $poly[0];
 }
 
+/***********************************************************************************
+Prépare les données du sélecteur de polygones multiples (recherche au fil de la frappe), commun à tous les formulaires.
+Dans le contrôleur : $vue->selecteur_polygones=preparer_selecteur_polygones($options);
+Dans la vue : $selecteur_polygones=$vue->selecteur_polygones; include(fichier_vue('_selecteur_polygones.html'));
+Le formulaire reçoit alors les ids choisis dans le tableau <nom_champ>[]
+
+$options->ids_polygone_type = 1 ou 1,10,11 : les types de polygones proposés
+$options->nom_champ = 'id_massif' : nom du champ envoyé par le formulaire (sans les [])
+$options->invite = texte affiché dans le champ de saisie vide
+$options->ids_selectionnes = [2,5] : polygones déjà choisis à l'affichage (optionnel)
+$options->groupes_par_zone = True : propose en plus de choisir d'un coup tous les massifs d'une zone (Alpes, Pyrénées...) (optionnel)
+$options->texte_tous = 'Tous les massifs' : propose en plus de choisir d'un coup tous les massifs (optionnel)
+************************************************************************************/
+function preparer_selecteur_polygones($options)
+{
+  global $config_wri;
+  add_lib('selecteur_polygones.css');
+  add_lib('selecteur_polygones.js');
+
+  $conditions = new stdClass;
+  $conditions->ids_polygone_type=$options->ids_polygone_type;
+  $polygones_trouves = infos_polygones($conditions);
+
+  // Seuls les massifs se regroupent par zone, on ne fait donc la coûteuse recherche de la zone parente que pour eux
+  if (!empty($options->groupes_par_zone))
+  {
+    $conditions_massifs = new stdClass;
+    $conditions_massifs->ids_polygone_type=$config_wri['id_massif'];
+    $conditions_massifs->avec_zone_parente=True;
+    $polygones_trouves = array_merge(infos_polygones($conditions_massifs), $polygones_trouves);
+  }
+
+  // Un polygone à cheval sur plusieurs zones ressort une fois par zone, on ne le garde qu'une fois, avec la liste de ses zones
+  $polygones = [];
+  foreach ($polygones_trouves as $polygone)
+  {
+    $id_polygone = (int) $polygone->id_polygone;
+    if (!isset($polygones[$id_polygone]))
+      $polygones[$id_polygone] = [
+        $id_polygone,
+        $polygone->nom_affiche,
+        // Le type n'est utile à afficher que si on en propose plusieurs (le massif et le département "Vosges")
+        str_contains((string) $options->ids_polygone_type, ',') ? _($polygone->type_polygone) : '',
+        // Le nom d'origine reste cherchable quand le nom affiché est traduit
+        $polygone->nom_polygone != $polygone->nom_affiche ? $polygone->nom_polygone : '',
+        [],
+        $polygone->id_polygone_type == $config_wri['id_massif'],
+      ];
+    if (!empty($polygone->nom_zone))
+      $polygones[$id_polygone][4][] = $polygone->nom_zone;
+  }
+
+  $selecteur = new stdClass;
+  $selecteur->nom_champ = $options->nom_champ;
+  $selecteur->invite = $options->invite;
+  $selecteur->texte_tous = $options->texte_tous ?? '';
+  $selecteur->polygones = array_values($polygones);
+  $selecteur->ids_selectionnes = array_map('intval', $options->ids_selectionnes ?? []);
+  $selecteur->textes = [
+    'retirer' => _("Retirer"),
+    'aucun' => _("Aucun résultat"),
+    'affiner' => _("… et %s autres, précisez votre recherche"),
+    'nombre' => _("%s massifs"),
+    'zone_complete' => _("%s (tous les massifs)"),
+    'zone_partielle' => _('%1$s (%2$s massifs sur %3$s)'),
+  ];
+  return $selecteur;
+}
+
 /************************************************************************************/
 function infos_type_polygone($id_polygone_type)
 {

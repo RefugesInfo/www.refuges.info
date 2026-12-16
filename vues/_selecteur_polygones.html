@@ -1,0 +1,16 @@
+<?php
+// Sélecteur de polygones multiples avec recherche au fil de la frappe, commun à tous les formulaires du site.
+// Attend $selecteur_polygones, préparé par preparer_selecteur_polygones() (voir modeles/polygone.php)
+// Le comportement est dans vues/selecteur_polygones.js et le style dans vues/selecteur_polygones.css
+?>
+<div class="selecteur_polygones">
+  <script type="application/json"><?=json_encode($selecteur_polygones, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE)?></script>
+  <div class="selecteur_polygones_boite">
+    <span class="selecteur_polygones_choix"></span>
+    <input type="text" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list"
+      placeholder="<?=htmlspecialchars($selecteur_polygones->invite)?>"
+      aria-label="<?=htmlspecialchars($selecteur_polygones->invite)?>">
+  </div>
+  <div class="selecteur_polygones_liste" role="listbox" aria-multiselectable="true" hidden></div>
+  <noscript><?=_("Ce champ de sélection nécessite JavaScript.")?></noscript>
+</div>

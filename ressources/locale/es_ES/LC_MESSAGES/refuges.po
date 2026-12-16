@@ -2296,3 +2296,30 @@ msgstr "Bien cerrado"
 #: modeles/point.php
 msgid ". . . voir les autres."
 msgstr ". . . ver los demás."
+
+msgid "Massif, pays, département, région…"
+msgstr "Macizo, país, departamento, región…"
+
+msgid "Tous les massifs"
+msgstr "Todos los macizos"
+
+msgid "Retirer"
+msgstr "Quitar"
+
+msgid "… et %s autres, précisez votre recherche"
+msgstr "… y %s más, afina la búsqueda"
+
+msgid "%s massifs"
+msgstr "%s macizos"
+
+msgid "%s (tous les massifs)"
+msgstr "%s (todos los macizos)"
+
+msgid "%1$s (%2$s massifs sur %3$s)"
+msgstr "%1$s (%2$s macizos de %3$s)"
+
+msgid "Ce champ de sélection nécessite JavaScript."
+msgstr "Este campo de selección necesita JavaScript."
+
+msgid "Vous n'avez sélectionné aucun type de point, revenez en arrière pour compléter le formulaire"
+msgstr "No ha seleccionado ningún tipo de punto, vuelva atrás para completar el formulario"

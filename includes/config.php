@@ -106,6 +106,8 @@ $config_wri['id_zone']=11; // jmb : grandes zones, alpes, pyrenees, massif centr
 $config_wri['id_zone_reglementee']=12; // sly 2020 : réserves natuelles, réserves biologique, parcs nationaux.
 $config_wri['id_region_naturelle']=20;
 $config_wri['id_departement']=10;
+$config_wri['id_pays']=6;
+$config_wri['id_region']=17;
 
 // C'est clair que c'est bizarre de mettre ces ids en dur, mais à certain endroits c'est bien pratique voire dur de faire autrement qu'interroger le bon id directement
 $config_wri['id_passage_delicat']=3;

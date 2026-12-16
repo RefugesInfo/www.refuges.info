@@ -17,7 +17,8 @@ $conditions->avec_liste_polygones=True;
 // Le formulaire nous envoi les données en GET, mais j'accepte aussi en POST en provenance possible d'un tiers ($_REQUEST combinant GET et POST)
 if (!empty($_REQUEST))
 {
-  $conditions->ids_polygones = $_REQUEST['id_polygone'] ?? '';
+  // id_polygone[]=2&id_polygone[]=5 depuis le sélecteur de polygones, id_polygone=2 ou 2,5 reste accepté (liens existants)
+  $conditions->ids_polygones = implode(',', (array) ($_REQUEST['id_polygone'] ?? []));
   $conditions->ids_types_point = $_REQUEST['id_point_type'] ?? '';
   $conditions->nom = $_REQUEST['nom'] ?? '';
   $conditions->description = $_REQUEST['description'] ?? '';
