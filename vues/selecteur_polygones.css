@@ -77,12 +77,17 @@
   z-index: 99;
   left: 0;
   right: 0;
-  max-height: 20em;
+  max-height: 22em; /* 10 lignes */
   overflow-y: auto;
   background: #fff;
   border: 1px solid #b5b5b5;
   border-radius: 6px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+/* #scrolable s'arrête à la hauteur du contenu et couperait la liste sur une page courte : on lui fait de la place */
+#scrolable:has(.selecteur_polygones_liste:not([hidden])) {
+  padding-bottom: 23em;
 }
 
 .selecteur_polygones_liste[hidden] {
@@ -107,10 +112,6 @@
 
 .selecteur_polygones_option[aria-selected="true"]::before {
   content: "✓";
-}
-
-.selecteur_polygones_option.groupe {
-  font-weight: bold;
 }
 
 .selecteur_polygones_option.active {

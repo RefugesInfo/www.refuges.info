@@ -3,7 +3,6 @@
   <!-- =========================== -->
   <!-- ======= Explications ===== -->
   <h3><?=$vue->titre?></h3>
-  <p><?=_("Veuillez préciser les options de ce que vous voulez et dans quel(s) massif(s)")?></p>
   <!-- ======= Formulaire ===== -->
 
   <form class="wri" id='form_export' method='post' action="<?=url_langue('/formulaire_rss_et_nouvelles_validation/')?>">
@@ -40,7 +39,7 @@
 
     <!-- Choix des zones massifs -->
     <fieldset>
-      <legend><?=_("Choix des massifs de la base à restreindre")?></legend>
+      <legend><?=_("Restreindre aux lieux suivants :")?></legend>
       <?php
         $selecteur_polygones=$vue->selecteur_polygones;
         include(fichier_vue('_selecteur_polygones.html'));

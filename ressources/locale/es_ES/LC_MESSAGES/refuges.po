@@ -2323,3 +2323,6 @@ msgstr "Este campo de selección necesita JavaScript."
 
 msgid "Vous n'avez sélectionné aucun type de point, revenez en arrière pour compléter le formulaire"
 msgstr "No ha seleccionado ningún tipo de punto, vuelva atrás para completar el formulario"
+
+msgid "Restreindre aux lieux suivants :"
+msgstr "Restringir a los siguientes lugares:"

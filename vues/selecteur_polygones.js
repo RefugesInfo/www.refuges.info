@@ -3,8 +3,6 @@
 // dans le <script type="application/json"> de chaque sélecteur (vues/_selecteur_polygones.html)
 (function () {
   const resultats_maximum = 40;
-  // Au delà de ce nombre de polygones choisis dans une zone incomplète, on résume la zone en une seule pilule
-  const pilules_maximum_par_zone = 8;
 
   function normaliser(texte) {
     return texte.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -37,40 +35,18 @@
     const liste = racine.querySelector('.selecteur_polygones_liste');
 
     const polygones = new Map();
-    const zones = new Map();
-    const ids_massifs = [];
-    donnees.polygones.forEach(function ([id, nom, detail, autre_nom, zones_du_polygone, est_un_massif]) {
-      if (est_un_massif)
-        ids_massifs.push(id);
+    donnees.polygones.forEach(function ([id, nom, detail, autre_nom]) {
       polygones.set(id, {
-        ids: [id], nom: nom, detail: detail,
+        id: id, nom: nom, detail: detail,
         texte_de_recherche: normaliser(nom + ' ' + (autre_nom || ''))
       });
-      (zones_du_polygone || []).forEach(function (nom_zone) {
-        if (!zones.has(nom_zone))
-          zones.set(nom_zone, { ids: [], nom: nom_zone, groupe: true, texte_de_recherche: normaliser(nom_zone) });
-        zones.get(nom_zone).ids.push(id);
-      });
     });
-
-    const groupes = [...zones.values()].sort(function (a, b) { return a.nom.localeCompare(b.nom); });
-    groupes.forEach(function (zone) { zone.detail = remplacer(textes.nombre, zone.ids.length); });
-    if (donnees.texte_tous)
-      groupes.unshift({
-        ids: ids_massifs, nom: donnees.texte_tous, groupe: true, tous: true,
-        detail: remplacer(textes.nombre, ids_massifs.length),
-        texte_de_recherche: normaliser(donnees.texte_tous)
-      });
 
     const choisis = new Set(donnees.ids_selectionnes.filter(function (id) { return polygones.has(id); }));
     let options_affichees = [];
     let position_active = -1;
 
-    function est_choisie(option) {
-      return option.ids.every(function (id) { return choisis.has(id); });
-    }
-
-    function ajouter_pilule(libelle, ids) {
+    function ajouter_pilule(libelle, id) {
       const pilule = document.createElement('span');
       pilule.className = 'selecteur_polygones_pilule';
       pilule.append(libelle);
@@ -80,7 +56,7 @@
       bouton.title = textes.retirer;
       bouton.setAttribute('aria-label', textes.retirer + ' ' + libelle);
       bouton.addEventListener('click', function () {
-        ids.forEach(function (id) { choisis.delete(id); });
+        choisis.delete(id);
         afficher_choix();
         champ.focus();
         fermer();
@@ -91,33 +67,7 @@
 
     function afficher_choix() {
       zone_choix.replaceChildren();
-      const tous = groupes.find(function (groupe) { return groupe.tous; });
-      const restants = new Set(choisis);
-      if (tous && tous.ids.length && est_choisie(tous)) {
-        ajouter_pilule(tous.nom, tous.ids);
-        tous.ids.forEach(function (id) { restants.delete(id); });
-      } else {
-        const zones_reelles = groupes.filter(function (groupe) { return !groupe.tous; });
-        // Les zones se chevauchent (Pyrénées et Péninsule Ibérique) : d'abord les zones entièrement choisies,
-        // de la plus grande à la plus petite, puis seulement le résumé des zones incomplètes
-        zones_reelles
-          .filter(function (zone) { return zone.ids.length > 1 && est_choisie(zone); })
-          .sort(function (a, b) { return b.ids.length - a.ids.length; })
-          .forEach(function (zone) {
-            if (!zone.ids.some(function (id) { return restants.has(id); }))
-              return;
-            ajouter_pilule(remplacer(textes.zone_complete, zone.nom), zone.ids);
-            zone.ids.forEach(function (id) { restants.delete(id); });
-          });
-        zones_reelles.forEach(function (zone) {
-          const ids_choisis = zone.ids.filter(function (id) { return restants.has(id); });
-          if (ids_choisis.length <= pilules_maximum_par_zone)
-            return;
-          ajouter_pilule(remplacer(textes.zone_partielle, zone.nom, ids_choisis.length, zone.ids.length), ids_choisis);
-          ids_choisis.forEach(function (id) { restants.delete(id); });
-        });
-      }
-      restants.forEach(function (id) { ajouter_pilule(polygones.get(id).nom, [id]); });
+      choisis.forEach(function (id) { ajouter_pilule(polygones.get(id).nom, id); });
 
       // Ce sont ces champs cachés qui sont envoyés avec le formulaire
       choisis.forEach(function (id) {
@@ -132,10 +82,10 @@
     function chercher() {
       const recherche = normaliser(champ.value);
       if (!recherche)
-        return groupes;
+        return [];
       const mots = recherche.split(' ');
       const trouves = [];
-      groupes.concat([...polygones.values()]).forEach(function (option) {
+      polygones.forEach(function (option) {
         const rang = rang_de_correspondance(option, recherche, mots);
         if (rang !== null)
           trouves.push({ option: option, rang: rang });
@@ -159,9 +109,9 @@
       liste.replaceChildren();
       options_affichees.forEach(function (option, position) {
         const ligne = document.createElement('div');
-        ligne.className = 'selecteur_polygones_option' + (option.groupe ? ' groupe' : '');
+        ligne.className = 'selecteur_polygones_option';
         ligne.setAttribute('role', 'option');
-        ligne.setAttribute('aria-selected', est_choisie(option));
+        ligne.setAttribute('aria-selected', choisis.has(option.id));
         ligne.append(option.nom);
         if (option.detail) {
           const detail = document.createElement('small');
@@ -205,13 +155,8 @@
     }
 
     function basculer(option) {
-      const retirer = est_choisie(option);
-      option.ids.forEach(function (id) {
-        if (retirer)
-          choisis.delete(id);
-        else
-          choisis.add(id);
-      });
+      if (!choisis.delete(option.id))
+        choisis.add(option.id);
       champ.value = '';
       afficher_choix();
       fermer();

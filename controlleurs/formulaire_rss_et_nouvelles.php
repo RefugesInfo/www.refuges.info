@@ -31,9 +31,7 @@ else
 
 // LES MASSIFS/ZONES ======================================
 $options_selecteur = new stdClass;
-$options_selecteur->ids_polygone_type=implode(',', [$config_wri['id_massif'], $config_wri['id_pays'], $config_wri['id_region'], $config_wri['id_departement']]);
+$options_selecteur->ids_polygone_type=implode(',', [$config_wri['id_massif'], $config_wri['id_zone'], $config_wri['id_pays'], $config_wri['id_region'], $config_wri['id_departement']]);
 $options_selecteur->nom_champ='id_massif';
 $options_selecteur->invite=_("Massif, pays, département, région…");
-$options_selecteur->groupes_par_zone=True;
-$options_selecteur->texte_tous=_("Tous les massifs");
 $vue->selecteur_polygones=preparer_selecteur_polygones($options_selecteur);

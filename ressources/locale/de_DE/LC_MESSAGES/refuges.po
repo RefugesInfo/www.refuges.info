@@ -2322,3 +2322,6 @@ msgstr "Dieses Auswahlfeld benötigt JavaScript."
 
 msgid "Vous n'avez sélectionné aucun type de point, revenez en arrière pour compléter le formulaire"
 msgstr "Sie haben keine Punktart ausgewählt, gehen Sie zurück, um das Formular zu vervollständigen"
+
+msgid "Restreindre aux lieux suivants :"
+msgstr "Auf folgende Orte beschränken:"

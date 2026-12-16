@@ -2693,3 +2693,6 @@ msgstr "This selection field requires JavaScript."
 
 msgid "Vous n'avez sélectionné aucun type de point, revenez en arrière pour compléter le formulaire"
 msgstr "You have not selected any point type, go back to complete the form"
+
+msgid "Restreindre aux lieux suivants :"
+msgstr "Restrict to the following places:"

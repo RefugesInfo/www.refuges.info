@@ -2,10 +2,6 @@
 <!-- =========================== -->
 <!-- ======= BARATIN ===== -->
 <h3><?=$vue->titre?></h3> 
-    <dl> 
-      <dt><?=_("Options d'exportations")?></dt>
-      <dd><?=_("Veuillez préciser les options des type de points et des massifs voulus")?></dd>
-   </dl>
 <!-- ======= FORMULAIRE ===== -->
 
   <form class="wri" id='form_export' method='post' action="<?=url_langue('/formulaire_exportations/')?>">
@@ -25,7 +21,7 @@
     
     <!-- Choix des zones massifs -->
     <fieldset>
-      <legend><?=_("Choix des massifs de la base à exporter")?></legend>
+      <legend><?=_("Restreindre aux lieux suivants :")?></legend>
       <?php
         $selecteur_polygones=$vue->selecteur_polygones;
         include(fichier_vue('_selecteur_polygones.html'));
