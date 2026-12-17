@@ -2699,3 +2699,12 @@ msgstr "Restrict to the following places:"
 
 msgid "Pour quels types de points ?"
 msgstr "For which types of points?"
+
+msgid "Équipements"
+msgstr "Amenities"
+
+msgid "Remarques"
+msgstr "Remarks"
+
+msgid "Chercher"
+msgstr "Search"

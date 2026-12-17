@@ -2329,3 +2329,12 @@ msgstr "Limita ai seguenti luoghi:"
 
 msgid "Pour quels types de points ?"
 msgstr "Per quali tipi di punti?"
+
+msgid "Équipements"
+msgstr "Dotazioni"
+
+msgid "Remarques"
+msgstr "Note"
+
+msgid "Chercher"
+msgstr "Cerca"

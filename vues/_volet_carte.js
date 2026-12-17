@@ -111,10 +111,6 @@ function carte_avec_volet(id_carte, options) {
    * FILTRES SUR POINTS  *
    ***********************/
   const textes = <?=json_encode(array(
-      'intervalle' => _('%1$s à %2$s'),
-      'indifferent' => _("indifférent"),
-      'et_plus' => _("%s et plus"),
-      'jusqu_a' => _("jusqu'à %s"),
       'un_point_affiche' => ngettext("%s point affiché", "%s points affichés", 1),
       'points_affiches' => ngettext("%s point affiché", "%s points affichés", 2),
     ))?>,
@@ -123,20 +119,7 @@ function carte_avec_volet(id_carte, options) {
     cases_criteres = [...document.querySelectorAll('input[name="critere"]')],
     doubles_curseurs = [...document.querySelectorAll('.double-curseur')];
 
-  function bornes(double_curseur) {
-    const curseur_minimum = double_curseur.querySelector('.curseur-minimum'),
-      curseur_maximum = double_curseur.querySelector('.curseur-maximum'),
-      minimum = Number(curseur_minimum.value),
-      maximum = Number(curseur_maximum.value);
-
-    return {
-      minimum,
-      maximum,
-      // Poignée en butée = pas de limite de ce côté
-      sans_minimum: minimum === Number(curseur_minimum.min),
-      sans_maximum: maximum === Number(curseur_maximum.max),
-    };
-  }
+  <?php include(fichier_vue('_double_curseur.js')); ?>
 
   function dans_les_bornes(valeur, limites) {
     if (limites.sans_minimum && limites.sans_maximum)
@@ -151,7 +134,7 @@ function carte_avec_volet(id_carte, options) {
   function point_retenu(element) {
     const point = element.properties,
       complements = point.info_comp || {},
-      limites = Object.fromEntries(doubles_curseurs.map((d) => [d.dataset.critere, bornes(d)])),
+      limites = Object.fromEntries(doubles_curseurs.map((d) => [d.dataset.critere, bornes_double_curseur(d)])),
       exige = Object.fromEntries(cases_criteres.map((c) => [c.value, c.checked])),
       // false = ce type de point n'a pas de places (point d'eau, passage…) ; null = nombre inconnu
       places = point.places?.nom ? point.places.valeur ?? null : false,
@@ -180,20 +163,7 @@ function carte_avec_volet(id_carte, options) {
   }
 
   function afficher_valeurs_curseurs() {
-    for (const double_curseur of doubles_curseurs) {
-      const limites = bornes(double_curseur),
-        unite = double_curseur.dataset.unite;
-      let texte = textes.intervalle.replace('%1$s', limites.minimum + unite).replace('%2$s', limites.maximum + unite);
-
-      if (limites.sans_minimum && limites.sans_maximum)
-        texte = textes.indifferent;
-      else if (limites.sans_maximum)
-        texte = textes.et_plus.replace('%s', limites.minimum + unite);
-      else if (limites.sans_minimum)
-        texte = textes.jusqu_a.replace('%s', limites.maximum + unite);
-
-      double_curseur.querySelector('output').textContent = texte;
-    }
+    doubles_curseurs.forEach(afficher_double_curseur);
   }
 
   // Le compteur ne porte que sur ce qui est à l'écran
@@ -332,23 +302,7 @@ function carte_avec_volet(id_carte, options) {
       memoriser_criteres();
     };
 
-    // Les deux poignées d'un même curseur ne se croisent pas
-    for (const double_curseur of doubles_curseurs) {
-      const curseur_minimum = double_curseur.querySelector('.curseur-minimum'),
-        curseur_maximum = double_curseur.querySelector('.curseur-maximum');
-
-      curseur_minimum.addEventListener('input', () => {
-        if (Number(curseur_minimum.value) > Number(curseur_maximum.value))
-          curseur_minimum.value = curseur_maximum.value;
-        // Poignées confondues tout à droite : celle du minimum doit rester saisissable
-        curseur_minimum.style.zIndex = Number(curseur_minimum.value) > Number(curseur_minimum.max) / 2 ? 1 : 0;
-      });
-      curseur_maximum.addEventListener('input', () => {
-        if (Number(curseur_maximum.value) < Number(curseur_minimum.value))
-          curseur_maximum.value = curseur_minimum.value;
-        curseur_minimum.style.zIndex = 0;
-      });
-    }
+    doubles_curseurs.forEach(empecher_croisement_double_curseur);
 
     document.getElementById('filtres-points')?.addEventListener('input', (evenement) => {
       if (evenement.target.name === 'critere' || evenement.target.type === 'range')

@@ -1,240 +1,148 @@
-<?php
-// Bloc affiché sur la page de recherche
-
-// Ce fichier est l'unique endroit ou peuvent se trouver des balises HTML
-// Un couple <ouverture de balise> </fermeture de balise> doit se trouver dans le même fichier et avec la même indentation
-// Ce fichier ne contient que des balises HTML et des balises de contrôle PHP
-// $vue contient les données passées par le fichier PHP
-// $config_wri les données communes à tout WRI
-?>
-
 <div class="contenu">
-  <!-- =========================== -->
   <h3><?=$vue->titre?></h3>
-  <!-- =========================== -->
-  <form class="wri" method="get" action="<?=url_langue('/point_recherche')?>">
-
-    <!-- ========== PREMIER GROUPE: CRITERES COMMUNS ================= -->
+  <?php
+    $pilule = function($type, $nom, $valeur, $libelle, $coche=false) {
+      $id = preg_replace('/[^a-z0-9]+/', '_', strtolower("$nom $valeur")); ?>
+      <input type="<?=$type?>" id="<?=$id?>" name="<?=$nom?>" value="<?=$valeur?>"<?=$coche ? ' checked="checked"' : ''?> />
+      <label for="<?=$id?>"><?=$libelle?></label>
+    <?php };
+  ?>
+  <form class="wri formulaire_arrondi recherche" id="form_recherche" method="get" action="<?=url_langue('/point_recherche')?>">
     <fieldset>
-      <legend><?=_("Aucun champ n'est obligatoire. Cependant, si la requête est trop large, cela peut prendre un certain temps")?></legend>
-
-      <fieldset>
-        <!--<legend>Critères principaux</legend>-->
-        <span class="champs_null_masque">
-          <input type="checkbox" name="champs_null[]" value="nom" />
-          <label title="<?=_("tout ou partie du nom, par exemple 'jasse' ou 'la pra'")?>" ><?=_("Nom")?>
-            <input type="text" name="nom"/>
-          </label>
-        </span>
-        <label title="<?=_("type d'hébergement, gîte, cabane ...")?>"><?=_("Type de point")?>
-          <select name="id_point_type">
-            <option value="" selected="selected"><?=_("(tous)")?></option>
-            <?php if (is_array($vue->infos_base->types_point))
-              foreach ($vue->infos_base->types_point AS $t) { ?>
-                <option value="<?=$t->id_point_type?>"><?=_($t->nom_type)?></option>
-              <?php } ?>
-          </select>
+      <div class="champs_en_colonnes">
+        <label class="champ"><span><?=_("Nom")?></span>
+          <input type="text" class="champ_texte" name="nom" placeholder="<?=htmlspecialchars(_("tout ou partie du nom, par exemple 'jasse' ou 'la pra'"))?>" />
         </label>
-        <fieldset>
-          <legend title="<?=_("Polygones (départements, régions, massifs, réserves naturelles, tous les polygones dans notre base) contenant les points recherchés")?>"><?=_("Dans le massif/département/... :")?></legend>
+        <div class="champ"><span><?=_("Restreindre aux lieux suivants :")?></span>
           <?php
             $selecteur_polygones=$vue->selecteur_polygones;
             include(fichier_vue('_selecteur_polygones.html'));
           ?>
-        </fieldset>
-        <span class="champs_null_masque">
-          <input type="checkbox" name="champs_null[]" value="remarques" />
-          <label title="<?=_("exemple: scie, table ...")?>" >
-            <?=_("Le champ remarques contient")?>
-            <input type="text" name="description"/>
-          </label>
-        </span>
-      </fieldset>
-      <!-- =========================== -->
-      <fieldset>
-        <legend title="<?=_("coché : Avec, décoché: Peu importe")?>" ><?=_("Attributs divers")?></legend>
-
-        <span class="champs_null_masque">
-          <input type="checkbox" name="champs_null[]" value="couvertures" />
-          <label>
-            <input type="checkbox" name="champs_trinaires[]" value="couvertures" />
-            <?=_("Couvertures")?>
-          </label>
-        </span>
-        <span class="champs_null_masque">
-          <input type="checkbox" name="champs_null[]" value="eau_a_proximite" />
-          <label>
-            <input type="checkbox" name="champs_trinaires[]" value="eau_a_proximite" />
-            <?=_("Eau à moins de 100m")?>
-          </label>
-        </span>
-
-        <span class="champs_null_masque">
-          <input type="checkbox" name="champs_null[]" value="bois_a_proximite" />
-          <label>
-            <input type="checkbox" name="champs_trinaires[]" value="bois_a_proximite" />
-            <?=_("Forêt à moins de 100m")?>
-          </label>
-        </span>
-
-        <span class="champs_null_masque">
-          <input type="checkbox" name="champs_null[]" value="latrines" />
-          <label>
-            <input type="checkbox" name="champs_trinaires[]" value="latrines" />
-            <?=_("Latrines")?>
-          </label>
-        </span>
-        <label>
-          <input type="checkbox" name="ne_manque_pas_un_mur" value="1" />
-          <?=_("Ne manque pas de mur")?>
-        </label>
-
-      </fieldset>
-      <!-- =========================== -->
-      <fieldset>
-        <legend title="<?=_("Concerne surtout les cabanes, Il n'y a pas de réservation et des groupes peuvent toujours venir à l'improviste")?>" ><?=_("Nombre de places")?></legend>
-        <label>
-          <input type="text" name="places_minimum" maxlength="3" size="3" />
-          minimum
-        </label>
-        <label>
-          <input type="text" name="places_maximum" maxlength="3" size="3" />
-          maximum
-        </label>
-        <legend><?=_("Sur matelas")?></legend>
-        <input type="text" name="places_matelas_minimum" maxlength="3" size="3" />
-        minimum
-      </fieldset>
-      <!-- =========================== -->
-      <fieldset>
-        <legend title="<?=_("Restreindre à une altitude en mètres, par exemple 1500 à 2000")?>" ><?=_("Altitude")?></legend>
-        <label>
-          <input type="text" name="altitude_minimum" maxlength="4" size="4" />
-          minimum
-        </label>
-        <label>
-          <input type="text" name="altitude_maximum" maxlength="4" size="4" />
-          maximum
-        </label>
-      </fieldset>
-      <!-- =========================== -->
-      <fieldset>
-        <legend title="<?=_("Concerne surtout les cabanes")?>"><?=_("Moyen de chauffage")?></legend>
-        <label>
-          <input type="radio" name="chauffage" value="chauffage" />
-          <?=_("Poêle ou cheminée")?>
-        </label>
-
-        <span class="champs_null_masque">
-          <input type="checkbox" name="champs_null[]" value="cheminee" />
-          <label>
-            <input type="radio" name="chauffage" value="cheminee" />
-            <?=_("Cheminée")?>
-          </label>
-        </span>
-
-        <span class="champs_null_masque">
-          <input type="checkbox" name="champs_null[]" value="poele" />
-          <label>
-            <input type="radio" name="chauffage" value="poele" />
-            <?=_("Poêle")?>
-          </label>
-        </span>
-        <label>
-          <input type="radio" name="chauffage" value="" checked="checked" />
-          <?=_("Non renseigné")?>
-        </label>
-      </fieldset>
-      <!-- =========================== -->
+        </div>
+      </div>
     </fieldset>
 
-    <!-- ========== DEUXIEME GROUPE: MODERATION ================= -->
-    <?php
-      // Champs uniquement pour les modérateurs (des fonctionnalités qui ne leur sont utiles qu'a eux comme chercher les cabannes fermées
-      $visible = '';
-      if (est_moderateur() ) { ?>
-      <h4><?=_("Critères uniquement pour les modérateurs")?></h4>
-        <!-- =========================== -->
-        <fieldset>
-          <legend><?=_("Méta-informations")?></legend>
-          <label title="<?=_("Un positionnement précis est-il indispensable ?")?>"><?=_("Provenance des coordonnées GPS :")?>
-            <select name="precision_gps" >
+    <fieldset id="types_point">
+      <legend><?=_("Type de point")?>
+        <button type="button" data-cocher="oui">☒</button>
+        <button type="button" data-cocher="non">☐</button>
+      </legend>
+      <div class="pilules_choix">
+        <?php if (is_array($vue->infos_base->types_point))
+          foreach ($vue->infos_base->types_point AS $type_point) {
+            $icone = $type_point->icone ? '<img src="/images/icones/svg.php?nom='.htmlspecialchars($type_point->icone).'" alt="" width="20" height="20">' : '';
+            $pilule('checkbox', 'id_point_type[]', $type_point->id_point_type, $icone._($type_point->nom_type), true);
+          } ?>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><?=_("Équipements")?></legend>
+      <div class="champs_en_colonnes">
+        <div class="double-curseur" data-unite="">
+          <div><b><?=_("Nombre de places")?></b> : <output></output></div>
+          <div class="piste">
+            <input type="range" class="curseur-minimum" min="0" max="40" step="1" value="0" aria-label="<?=_("Nombre de places minimum")?>">
+            <input type="range" class="curseur-maximum" min="0" max="40" step="1" value="40" aria-label="<?=_("Nombre de places maximum")?>">
+          </div>
+          <input type="hidden" name="places_minimum" data-borne="minimum">
+          <input type="hidden" name="places_maximum" data-borne="maximum">
+        </div>
+        <div class="double-curseur" data-unite="">
+          <div><b><?=_("Sur matelas")?></b> : <output></output></div>
+          <div class="piste">
+            <input type="range" class="curseur-minimum" min="0" max="40" step="1" value="0" aria-label="<?=_("Sur matelas")?>">
+          </div>
+          <input type="hidden" name="places_matelas_minimum" data-borne="minimum">
+        </div>
+        <div class="double-curseur" data-unite=" m">
+          <div><b><?=_("Altitude")?></b> : <output></output></div>
+          <div class="piste">
+            <input type="range" class="curseur-minimum" min="0" max="4500" step="100" value="0" aria-label="<?=_("Altitude minimum")?>">
+            <input type="range" class="curseur-maximum" min="0" max="4500" step="100" value="4500" aria-label="<?=_("Altitude maximum")?>">
+          </div>
+          <input type="hidden" name="altitude_minimum" data-borne="minimum">
+          <input type="hidden" name="altitude_maximum" data-borne="maximum">
+        </div>
+      </div>
+      <div class="pilules_choix">
+        <?php
+          $pilule('checkbox', 'champs_trinaires[]', 'couvertures', _("Couvertures"));
+          $pilule('checkbox', 'champs_trinaires[]', 'eau_a_proximite', _("Eau à moins de 100m"));
+          $pilule('checkbox', 'champs_trinaires[]', 'bois_a_proximite', _("Forêt à moins de 100m"));
+          $pilule('checkbox', 'champs_trinaires[]', 'latrines', _("Latrines"));
+          $pilule('checkbox', 'ne_manque_pas_un_mur', '1', _("Ne manque pas de mur"));
+        ?>
+        <span class="sous_titre_en_ligne"><?=_("Moyen de chauffage")?> :</span>
+        <?php
+          $pilule('radio', 'chauffage', '', _("indifférent"), true);
+          $pilule('radio', 'chauffage', 'chauffage', _("Poêle ou cheminée"));
+          $pilule('radio', 'chauffage', 'cheminee', _("Cheminée"));
+          $pilule('radio', 'chauffage', 'poele', _("Poêle"));
+        ?>
+      </div>
+    </fieldset>
+
+    <?php if (est_moderateur()) { ?>
+      <fieldset>
+        <legend><?=_("Critères uniquement pour les modérateurs")?></legend>
+        <div class="champs_en_colonnes">
+          <label class="champ"><span><?=_("Provenance des coordonnées GPS :")?></span>
+            <select name="precision_gps">
               <option value=""><?=_("(Peu importe)")?></option>
               <?php foreach ($vue->infos_base->type_precision AS $p) { ?>
                 <option value="<?=$p->id_type_precision_gps?>"><?=_($p->nom_precision_gps)?></option>
               <?php } ?>
             </select>
           </label>
-          <label><?=_("Dont le modérateur est :")?>
-            <select name='id_moderateur'>
-              <option  value="" selected="selected">
-                  <?=_("Tous")?>
-              </option>
+          <label class="champ"><span><?=_("Dont le modérateur est :")?></span>
+            <select name="id_moderateur">
+              <option value="" selected="selected"><?=_("Tous")?></option>
               <?php foreach ($vue->utilisateurs AS $utilisateur) { ?>
-                <option  value="<?=$utilisateur->user_id?>">
-                  <?=$utilisateur->username?>
-                </option>
+                <option value="<?=$utilisateur->user_id?>"><?=$utilisateur->username?></option>
               <?php } ?>
             </select>
           </label>
-
-          <label title="<?=_("Le point est fermé/détruit/en ruine")?>">
-            <input type="checkbox" name="ouvert" value="non" />
-            <?=_("Que les non utilisables")?>
-          </label>
-          <label title="<?=_("Sélectionner les champs avec valeur 'Inconnu', cocher les cases rouges")?>">
-            <input type="checkbox" onchange="show_boxes('champs_null[]',this.checked);" />
-            <?=_("Sélectionner champs Inconnus")?>
-          </label>
-          <label>
-            <input type="checkbox" name="uniquement_points_caches" value="True"/>
-            <?=_("Uniquement les points cachés")?>
-          </label>
-          <span class="champs_null_masque">
-            <input type="checkbox" name="champs_null[]" value="manque_un_mur" />
-            <label>
-              <input type="checkbox" name="champs_trinaires[]" value="manque_un_mur" />
-              <?=_("Abris dont il manque un mur")?>
-            </label>
-          </span>
-            <label>
-              <input type="checkbox" name="conditions_utilisation" value="cle_a_recuperer" />
-              <?=_("dont il faut récupérer les clés")?>
-            </label>
-        </fieldset>
+        </div>
+        <div class="pilules_choix">
+          <?php
+            $pilule('checkbox', 'ouvert', 'non', _("Que les non utilisables"));
+            $pilule('checkbox', 'uniquement_points_caches', 'True', _("Uniquement les points cachés"));
+            $pilule('checkbox', 'champs_trinaires[]', 'manque_un_mur', _("Abris dont il manque un mur"));
+            $pilule('checkbox', 'conditions_utilisation', 'cle_a_recuperer', _("dont il faut récupérer les clés"));
+          ?>
+        </div>
+        <p class="sous_titre"><?=_("Sélectionner champs Inconnus")?></p>
+        <div class="pilules_choix">
+          <?php
+            foreach (array(
+              'nom' => _("Nom"), 'remarques' => _("Remarques"), 'couvertures' => _("Couvertures"),
+              'eau_a_proximite' => _("Eau à moins de 100m"), 'bois_a_proximite' => _("Forêt à moins de 100m"), 'latrines' => _("Latrines"),
+              'cheminee' => _("Cheminée"), 'poele' => _("Poêle"), 'manque_un_mur' => _("Abris dont il manque un mur"),
+            ) as $champ => $libelle)
+              $pilule('checkbox', 'champs_null[]', $champ, $libelle);
+          ?>
+        </div>
+      </fieldset>
     <?php } ?>
-    <!-- ========== TROISIEME GROUPE: RESULTATS ================= -->
+
     <fieldset>
       <legend><?=_("Résultats")?></legend>
-      <fieldset>
-        <label title="<?=_("Si cette case est cochée, la recherche renvoie tous les résultats sans limite (attention, cela peut lancer une recherche parfois longue)")?>">
-          <input type="checkbox" checked="checked" name="limite" value="<?=$config_wri['points_recherches']?>" />
-          <?=sprintf(_("Limiter aux %s premiers résultats."), $config_wri['points_recherches'])?>
-        </label>
-          <label>
-            <input type="radio" name="condition_categorie_polygone" value="montagnarde" checked="checked" />
-            <?=_("Tri montagne (Résultats triés par Zones->Massifs->Réserves)")?>
-          </label>
-          <label>
-            <input type="radio" name="condition_categorie_polygone" value="administrative" />
-            <?=_("Tri administratif (Résultats triés par Pays->Région->Département)")?>
-          </label>
-      </fieldset>
-
-      <label>
-        <input type="submit" name="recherche" value="<?=_("chercher !")?>" />
-      </label>
-      <!--<input type="submit" name="carte" value="Afficher sur une carte (non fonctionnel)" />-->
+      <div class="pilules_choix">
+        <?php $pilule('checkbox', 'limite', $config_wri['points_recherches'], sprintf(_("Limiter aux %s premiers résultats."), $config_wri['points_recherches']), true); ?>
+        <?php
+          $pilule('radio', 'condition_categorie_polygone', 'montagnarde', _("Tri montagne (Résultats triés par Zones->Massifs->Réserves)"), true);
+          $pilule('radio', 'condition_categorie_polygone', 'administrative', _("Tri administratif (Résultats triés par Pays->Région->Département)"));
+        ?>
+      </div>
     </fieldset>
-    <!-- =========================== -->
+
+    <p class="bouton_centre"><input type="submit" name="recherche" value="<?=_("Chercher")?>" /></p>
 
   </form>
-  <!-- =========================== -->
-  <h4><?=_("Rechercher dans les Pyrénées ?")?></h4>
-  <p>
-    <?=_("Compléter votre recherche avec l'excellent site")?>
-    <a href="https://www.pyrenees-refuges.com">www.pyrenees-refuges.com</a>
-  </p>
-  <!-- =========================== -->
-</div>
+  <script>
+    document.querySelectorAll('#types_point button[data-cocher]').forEach((bouton) => bouton.addEventListener('click', () =>
+      document.querySelectorAll('#types_point input').forEach((c) => c.checked = bouton.dataset.cocher === 'oui')));
+  </script>
 
+</div>

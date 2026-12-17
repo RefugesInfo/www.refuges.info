@@ -4,6 +4,7 @@
 require_once ("meta_donnee.php");
 require_once ("leaflet_libs.php");
 add_lib('_volet_carte.css');
+add_lib('_double_curseur.css');
 
 // Tables servant à la construction du sélecteur de couches
 $vue->types_points = [];

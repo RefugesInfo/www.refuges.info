@@ -242,23 +242,6 @@ fieldset fieldset {
   border: thin solid transparent;
 }
 
-form .champs_null_masque>input {
-  /* couleur de la case "champ null" et masquee par defo */
-  outline: red solid 2px;
-  float: left;
-  display: none;
-}
-
-form .champs_null_masque>input:checked+* input {
-  /* desactive les input qui suivent */
-  visibility: hidden;
-}
-
-form .champs_null_masque>label {
-  /* permet a la case de s'intercaler au bon endroit */
-  clear: none;
-}
-
 .input_en_ligne {
   width: 26em;
 }

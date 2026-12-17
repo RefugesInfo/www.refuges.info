@@ -17,6 +17,7 @@ form#comment input[type=text],
 form#comment.modification_commentaire input[type=datetime-local],
 form#comment.modification_commentaire select,
 form.formulaire_arrondi select,
+form.formulaire_arrondi input.champ_texte,
 form#comment .textarea_large {
   border: 1.5px solid var(--couleur_decoration_titres);
   border-radius: 7px;
@@ -37,6 +38,7 @@ form#comment input[type=text]:focus,
 form#comment.modification_commentaire input[type=datetime-local]:focus,
 form#comment.modification_commentaire select:focus,
 form.formulaire_arrondi select:focus,
+form.formulaire_arrondi input.champ_texte:focus,
 form#comment .textarea_large:focus {
   outline: none;
   border-color: var(--couleur_lien);
@@ -642,6 +644,41 @@ form.formulaire_arrondi .pilules_choix label {
   clear: none;
 }
 
+form.formulaire_arrondi .pilules_choix + .pilules_choix {
+  margin-top: 0.75em;
+}
+
+form.formulaire_arrondi .sous_titre {
+  margin: 1em 0 0.4em;
+  font-weight: bold;
+  font-size: 0.95em;
+}
+
+/* Champs ou curseurs côte à côte, l'un sous l'autre quand la place manque */
+form.formulaire_arrondi .champs_en_colonnes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15em, 100%), 1fr));
+  gap: 0.75em 2em;
+}
+
+form.formulaire_arrondi .champs_en_colonnes + .pilules_choix {
+  margin-top: 1em;
+}
+
+/* Un champ avec son libellé au dessus */
+form.formulaire_arrondi label.champ {
+  float: none;
+  clear: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+}
+
+form.formulaire_arrondi label.champ > span {
+  font-weight: bold;
+  font-size: 0.95em;
+}
+
 form.formulaire_arrondi select {
   max-width: 100%;
 }
@@ -911,4 +948,75 @@ a.bouton_wiki_supprimer {
 a.bouton_wiki_secondaire {
   background: transparent;
   color: var(--couleur_lien);
+}
+
+/* Formulaire de recherche : plus compact, pour tenir sur un écran */
+form.formulaire_arrondi.recherche > fieldset {
+  padding: 0.5em 0.9em 0.6em;
+  margin: 0.7em 0 0.4em;
+}
+
+form.formulaire_arrondi.recherche .pilules_choix {
+  gap: 0.4em 0.6em;
+  align-items: center;
+}
+
+form.formulaire_arrondi.recherche .pilules_choix label {
+  padding-top: 0.2em;
+  padding-bottom: 0.2em;
+}
+
+form.formulaire_arrondi.recherche .champs_en_colonnes {
+  grid-template-columns: repeat(auto-fit, minmax(min(11em, 100%), 1fr));
+  gap: 0.5em 1.5em;
+}
+
+form.formulaire_arrondi .sous_titre_en_ligne {
+  font-weight: bold;
+  font-size: 0.95em;
+  margin-left: 1em;
+}
+
+form.formulaire_arrondi.recherche .selecteur_polygones {
+  margin: 0;
+}
+
+form.formulaire_arrondi .sous_titre_en_ligne {
+  margin-left: 0.4em;
+}
+
+form.formulaire_arrondi .bouton_centre {
+  text-align: center;
+  margin: 0.6em 0 0;
+}
+
+form.formulaire_arrondi div.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+}
+
+form.formulaire_arrondi div.champ > span {
+  font-weight: bold;
+  font-size: 0.95em;
+}
+form.formulaire_arrondi.recherche .champs_en_colonnes + .pilules_choix { margin-top: 0.7em; }
+
+/* Smartphone : le bouton reste toujours visible en bas de l'écran, même quand le formulaire est long */
+@media (max-width: 700px) {
+  form.formulaire_arrondi.recherche {
+    padding-bottom: 4em;
+  }
+
+  form.formulaire_arrondi.recherche .bouton_centre {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    margin: 0;
+    padding: 0.5em 0;
+    background: var(--couleur_fond);
+    border-top: 1.5px solid var(--couleur_decoration_titres);
+  }
 }
