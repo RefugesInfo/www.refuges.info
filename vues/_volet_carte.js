@@ -104,6 +104,29 @@ function carte_avec_volet(id_carte, options) {
   // Enregistre la position et la couche de base courantes
   positionStorageControl(map);
 
+  // Ajout d'un point par clic sur la carte : redirige vers le choix du type avec la position
+  const bouton_ajout = document.getElementById('ajout-par-clic'),
+    aide_ajout = document.getElementById('ajout-par-clic-aide');
+
+  function mode_ajout(actif) {
+    bouton_ajout.setAttribute('aria-pressed', actif);
+    bouton_ajout.classList.toggle('actif', actif);
+    aide_ajout.hidden = !actif;
+    map.getContainer().classList.toggle('mode-ajout-clic', actif);
+    map[actif ? 'on' : 'off']('click', clic_ajout);
+  }
+
+  function clic_ajout(evt) {
+    const ll = evt.latlng.wrap();
+    window.location.href = <?=json_encode(url_langue('/point_ajout'))?> +
+      '?lon=' + ll.lng.toFixed(5) + '&lat=' + ll.lat.toFixed(5);
+  }
+
+  bouton_ajout.addEventListener('click', () => mode_ajout(bouton_ajout.getAttribute('aria-pressed') !== 'true'));
+  document.addEventListener('keydown', (evt) => {
+    if (evt.key === 'Escape') mode_ajout(false);
+  });
+
   // Chaque page place la carte à sa façon : position, contour, marqueur
   options.placer_vue(map);
 

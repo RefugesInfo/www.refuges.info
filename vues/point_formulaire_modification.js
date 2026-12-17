@@ -34,7 +34,13 @@ controlesComuns(map).forEach((control) => control.addTo(map));
 L.control.layers(tileLayers).addTo(map);
 
 // Initialisation de la position de la carte
-<?php if(empty($vue->point->id_point)) { ?>
+<?php
+  // Création avec position choisie sur la carte (bouton « Ajout sur carte par clic »)
+  $position_choisie = isset($_GET['lon'], $_GET['lat']) && is_numeric($_GET['lon']) && is_numeric($_GET['lat'])
+    && abs((float)$_GET['lat']) <= 90 && abs((float)$_GET['lon']) <= 180;
+if(empty($vue->point->id_point) && $position_choisie) { ?>
+  map.setView([<?=(float)$_GET['lat']?>, <?=(float)$_GET['lon']?>], 14);
+<?php } elseif(empty($vue->point->id_point)) { ?>
   map.setView(
     [positionStorageArray[1], positionStorageArray[2]],
     positionStorageArray[0]

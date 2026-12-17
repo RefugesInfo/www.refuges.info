@@ -336,7 +336,6 @@ label.pilule input:focus-visible+span::before {
 }
 
 #panneau-export {
-  margin-top: auto;
   border-top: 1px solid var(--couleur_decoration_titres);
   padding: 6px 0;
 }
@@ -354,4 +353,26 @@ label.pilule input:focus-visible+span::before {
   text-align: left;
   background: none;
   border-width: 1px 0 0;
+}
+
+/* Ajout d'un point par clic sur la carte : séparé des services OSM, collé en bas au-dessus de l'export */
+#bloc-ajout-par-clic {
+  margin-top: auto;
+  padding: 8px 0 6px;
+  border-top: 1px solid var(--couleur_decoration_titres);
+}
+
+#ajout-par-clic.actif {
+  font-weight: bold;
+  outline: 2px solid currentColor;
+}
+
+#ajout-par-clic-aide {
+  margin: 0.3em 0;
+  font-size: 0.9em;
+}
+
+.leaflet-container.mode-ajout-clic,
+.leaflet-container.mode-ajout-clic .leaflet-interactive {
+  cursor: crosshair;
 }

@@ -29,6 +29,10 @@
       <?php } ?>
       </fieldset>
     </fieldset>
+    <?php foreach (array('lon', 'lat') as $coordonnee) {
+      if (isset($_GET[$coordonnee]) && is_numeric($_GET[$coordonnee])) { ?>
+        <input type="hidden" name="<?=$coordonnee?>" value="<?=(float)$_GET[$coordonnee]?>">
+    <?php } } ?>
     <p><input type="submit" value="<?=_("Passer à l'étape suivante")?>"></p>
   </form>
   <h5><?=_("Licence des contenus")?></h5>

@@ -78,6 +78,12 @@
       <div id="services-osm" class="groupe-couches"></div>
     <?php } ?>
 
+    <div id="bloc-ajout-par-clic">
+    <button type="button" id="ajout-par-clic" class="pilule" aria-pressed="false"
+      title="<?=_("Cliquez ensuite sur la carte pour ajouter un point à cet endroit")?>">📌 <?=_("Ajout sur carte par clic")?></button>
+    <p id="ajout-par-clic-aide" hidden><?=_("Cliquez sur la carte à l'emplacement du point (Échap pour annuler)")?></p>
+    </div>
+
     <?php if (!$polygone || $polygone->id_polygone_type == $config_wri['id_massif']) { ?>
       <details id="panneau-export">
         <summary><?=_("Export")?></summary>
