@@ -629,6 +629,15 @@ form.formulaire_arrondi .pilules_choix input:checked + label:hover {
 
 /* Annule les floats hérités de style_pages.css (form.wri) */
 form.formulaire_arrondi .pilules_choix label {
+/* Les icônes à contour noir (abri naturel, bâtiment à investiguer) disparaîtraient sur une pilule sombre */
+@media (prefers-color-scheme: dark) {
+  form.formulaire_arrondi .pilules_choix label img[src*="_black_"] {
+    background: white;
+    border-radius: 5px;
+    padding: 1px;
+  }
+}
+
   float: none;
   clear: none;
 }

@@ -268,7 +268,14 @@ label.pilule input:focus-visible+span::before {
   margin-left: -5px;
   padding: 1px;
   border-radius: 5px; /* un cercle rognerait les icônes */
-  background: white; /* les icônes rouges restent lisibles sur une pilule cochée */
+  background: transparent; /* suit le fond de la pilule (mode sombre compris) */
+}
+
+/* Les icônes à contour noir (abri naturel, bâtiment à investiguer) disparaîtraient sur une pilule sombre */
+@media (prefers-color-scheme: dark) {
+  .groupe-couches img[src*="_black_"] {
+    background: white;
+  }
 }
 
 .groupe-couches label>span>span {
