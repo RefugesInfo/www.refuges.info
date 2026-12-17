@@ -331,7 +331,7 @@ function infos_points($conditions)
     if (in_array($conditions->conditions_utilisation, array('ouverture', 'fermeture', 'cle_a_recuperer', 'detruit')))
       $conditions_sql.="\n\tAND points.conditions_utilisation = '$conditions->conditions_utilisation'";
     else
-      return erreur(sprintf(_("On nous a demandé les points avec '%s' ce qui est inexistant ou signe d'un bug"), $conditions->conditions_utilisation));
+      return erreur(sprintf(_("On nous a demandé les points avec '%s' ce qui est inexistant ou signe d'un bug"), htmlspecialchars($conditions->conditions_utilisation)));
 
   if (!empty($conditions->depuis))
     $conditions_sql.="\n\tAND points.date_modification_fiche > to_timestamp($conditions->depuis)";
