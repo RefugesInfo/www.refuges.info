@@ -3,14 +3,15 @@
 /* Initialement dans style.css.php                                  */
 /*==================================================================*/
 
-/* Rend le bandeau fixe en haut de toutes les pages */
-body {
-  display: grid;
-  grid-template-rows: auto auto 1fr;
-}
-
-#scrolable {
-  overflow-y: auto;
+/* Rend le bandeau fixe en haut de toutes les pages.
+   sticky (et non une grille) : la page défile avec la fenêtre et le bandeau reste collé en haut.
+   Les pages plein écran (accueil, /nav : index.css) repassent le body en grille. */
+.menu-haut {
+  position: sticky;
+  top: 0;
+  /* Les controles de cartes leaflet sont z-index 1000, les blocs déroulants 2000 */
+  z-index: 2100;
+  background-color: var(--couleur_fond);
 }
 
 /* Styles modifiés par le forum */

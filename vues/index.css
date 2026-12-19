@@ -1,5 +1,6 @@
 /* Accueil et cartes des polygones (/nav) : bandeau en haut, la carte occupe tout le reste de la fenêtre */
 html body { /* plus spécifique que bandeau.css, chargé après */
+  display: grid;
   height: 100vh;
   height: 100dvh;
   grid-template-rows: auto minmax(0, 1fr);
