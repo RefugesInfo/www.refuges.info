@@ -15,7 +15,9 @@ function menuAction(evt) {
   if (evt.type == 'mouseover')
     this.classList.add('menu-hover');
   else if (evt.type == 'mouseout' &&
-    evt.relatedTarget) // Pour éviter de sortir quand on survolle le gestionnaire de mot de passe
+    // Pas de relatedTarget = pointeur hors de la page. On ne ferme pas s'il est sur le gestionnaire de mot de passe
+    // (sous le champ), mais si on sort par le haut de la fenêtre (clientY <= 0), ce n'est pas le cas : on ferme
+    (evt.relatedTarget || evt.clientY <= 0))
     this.classList.remove('menu-hover');
 
   // Click de la souris ou touch sur un élement
