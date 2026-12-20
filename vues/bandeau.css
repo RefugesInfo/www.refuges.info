@@ -12,6 +12,8 @@
   /* Les controles de cartes leaflet sont z-index 1000, les blocs déroulants 2000 */
   z-index: 2100;
   background-color: var(--couleur_fond);
+  /* Sépare le bandeau du contenu qui défile dessous */
+  border-bottom: solid 1px var(--couleur_fond_amplifiee);
 }
 
 /* Styles modifiés par le forum */
