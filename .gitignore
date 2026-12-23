@@ -9,7 +9,6 @@
 *.sublime-workspace
 *.sublime-project
 /ressources/outils/scan_liens/nosqldata.txt
-/forum/config.php
 /forum/cache/*
 !/forum/cache/.htaccess
 !/forum/cache/index.htm
