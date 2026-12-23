@@ -16,7 +16,7 @@ headers_cache_api();
 ?>
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 
-<gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="https://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://www.topografix.com/GPX/1/1 https://www.topografix.com/GPX/1/1/gpx.xsd" creator="Export gpx standard de refuges.info" version="1.1">
+<gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 https://www.topografix.com/GPX/1/1/gpx.xsd" creator="Export gpx standard de refuges.info" version="1.1">
 <metadata>
 	<name>Points de refuges.info</name>
 	<desc><?=$config_wri["copyright_API"]?></desc>
@@ -24,20 +24,21 @@ headers_cache_api();
 		<name>Contributeurs refuges.info</name>
 	</author>
 	<copyright author="Contributeurs refuges.info">
-		<time><?=date('Y-m-d\TH:i:s')?></time>
+		<year><?=date('Y')?></year>
 		<license>https://creativecommons.org/licenses/by-sa/2.0/deed.fr</license>
 	</copyright>
 	<link href="https://<?=$config_wri['nom_hote']?>" />
+	<time><?=date('Y-m-d\TH:i:s')?></time>
 </metadata>
 
 <?php foreach ($points AS $point) { ?>
 <wpt lat="<?=$point->coord['lat']?>" lon="<?=$point->coord['long']?>">
   <ele><?=$point->coord['alt']?></ele>
   <name><?=htmlspecialchars($point->nom)?> <?php if ($point->etat['valeur']!="") print('('.$point->etat['valeur'].')')?></name>
-    <type><?=$point->type['valeur']?></type>
     <desc><?=htmlspecialchars(bbcode2txt($point->description['valeur']))?></desc>
     <src><?=$point->coord['precision']['nom']?></src>
     <link href="<?=$point->lien?>" />
+    <type><?=$point->type['valeur']?></type>
 </wpt>
 <?php } ?>
 </gpx>
