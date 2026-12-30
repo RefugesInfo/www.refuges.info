@@ -1,0 +1,29 @@
+services:
+    RefugesInfo.notifications.listener:
+        class: RefugesInfo\notifications\event\listener
+        arguments:
+            - '@dbal.conn'
+            - '@notification_manager'
+            - '@request'
+        tags:
+            - { name: event.listener }
+
+    refugesinfo.notification.type.nouveau_point:
+        class: RefugesInfo\notifications\notification\nouveau_point
+        shared: false
+        parent: notification.type.base
+        calls:
+            - [set_push_subscriptions_table, ['%tables.phpbb.wpn.push_subscriptions%']]
+            - [set_request, ['@request']]
+        tags:
+            - { name: notification.type }
+
+    refugesinfo.notification.type.nouveau_commentaire:
+        class: RefugesInfo\notifications\notification\nouveau_commentaire
+        shared: false
+        parent: notification.type.base
+        calls:
+            - [set_push_subscriptions_table, ['%tables.phpbb.wpn.push_subscriptions%']]
+            - [set_request, ['@request']]
+        tags:
+            - { name: notification.type }

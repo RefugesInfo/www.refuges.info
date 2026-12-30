@@ -1,0 +1,81 @@
+imports:
+    - { resource: tables.yml }
+
+services:
+    phpbb.wpn.acp.controller:
+        class: phpbb\webpushnotifications\controller\acp_controller
+        arguments:
+            - '@cache'
+            - '@config'
+            - '@dbal.conn'
+            - '@upload_imagesize'
+            - '@language'
+            - '@log'
+            - '@request'
+            - '@symfony_request'
+            - '@template'
+            - '@user'
+            - '%core.root_path%'
+
+    phpbb.wpn.form_helper:
+        class: phpbb\webpushnotifications\form\form_helper
+        arguments:
+            - '@config'
+            - '@request'
+            - '@user'
+
+    phpbb.wpn.listener:
+        class: phpbb\webpushnotifications\event\listener
+        arguments:
+            - '@config'
+            - '@controller.helper'
+            - '@phpbb.wpn.form_helper'
+            - '@language'
+            - '@request'
+            - '@template'
+            - '@user'
+            - '@notification_manager'
+            - '@dbal.conn'
+            - '%tables.phpbb.wpn.notification_push%'
+            - '%tables.phpbb.wpn.push_subscriptions%'
+        tags:
+            - { name: event.listener }
+
+    notification.method.phpbb.wpn.webpush:
+        class: phpbb\webpushnotifications\notification\method\webpush
+        shared: false
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '@log'
+            - '@user_loader'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+            - '%tables.phpbb.wpn.notification_push%'
+            - '%tables.phpbb.wpn.push_subscriptions%'
+        tags:
+            - { name: notification.method }
+
+    phpbb.wpn.ucp.controller.webpush:
+        class: phpbb\webpushnotifications\ucp\controller\webpush
+        arguments:
+            - '@config'
+            - '@controller.helper'
+            - '@dbal.conn'
+            - '@phpbb.wpn.form_helper'
+            - '@language'
+            - '@notification_manager'
+            - '@path_helper'
+            - '@request'
+            - '@user_loader'
+            - '@user'
+            - '@template.twig.environment'
+            - '%tables.phpbb.wpn.notification_push%'
+            - '%tables.phpbb.wpn.push_subscriptions%'
+
+    phpbb.wpn.controller.manifest:
+        class: phpbb\webpushnotifications\controller\manifest
+        arguments:
+            - '@config'
+            - '@user'

@@ -1,0 +1,18 @@
+<div id="wpn_popup_prompt" class="wpn-popup-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="wpn_popup_title" aria-describedby="wpn_popup_message">
+	<div class="wpn-popup-container">
+		<div class="wpn-popup-content">
+			<h3 id="wpn_popup_title" class="wpn-popup-title">
+				<span>{{ lang('NOTIFY_WEBPUSH_POPUP_TITLE') }}</span>
+				<span class="fa-stack fa-lg" aria-hidden="true">
+					<i class="fa fa-circle fa-stack-2x"></i>
+					<i class="fa fa-bell fa-stack-1x fa-inverse"></i>
+				</span>
+			</h3>
+			<p id="wpn_popup_message" class="wpn-popup-message">{{ lang('NOTIFY_WEBPUSH_POPUP_MESSAGE') }}</p>
+			<div class="wpn-popup-buttons">
+				<button id="wpn_popup_allow" type="button" class="wpn-popup-btn wpn-popup-btn-allow" data-wpn-action="subscribe" data-l-err="{{ lang('INFORMATION')|e('html_attr') }}" data-l-msg="{{ lang('NOTIFY_WEBPUSH_DENIED')|e('html_attr') }}" data-l-unsupported="{{ lang('NOTIFY_WEBPUSH_NOT_SUPPORTED')|e('html_attr') }}">{{ lang('NOTIFY_WEBPUSH_POPUP_ALLOW') }}</button>
+				<button id="wpn_popup_deny" class="wpn-popup-btn wpn-popup-btn-deny">{{ lang('NOTIFY_WEBPUSH_POPUP_DENY') }}</button>
+			</div>
+		</div>
+	</div>
+</div>

@@ -1,0 +1,26 @@
+{
+    "name": "RefugesInfo/notifications",
+    "type": "phpbb-extension",
+    "description": "Sends Web Push notifications (via phpBB Browser Push Notifications) when a new public point or a new public comment is added on refuges.info",
+    "homepage": "https://github.com/RefugesInfo/www.refuges.info",
+    "version": "1.0.0",
+    "time": "2026-12-30",
+    "license": "GPL-2.0",
+    "authors": [
+        {
+            "name": "Dominique Cavailhez",
+            "homepage": "https://github.com/Dominique92",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": ">=8.1.0",
+        "composer/installers": "~1.0"
+    },
+    "extra": {
+        "display-name": "Notifications refuges.info (nouveaux points et commentaires)",
+        "soft-require": {
+            "phpbb/phpbb": ">=3.3.0"
+        }
+    }
+}

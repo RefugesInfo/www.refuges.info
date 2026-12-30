@@ -1,0 +1,26 @@
+{# Disable opening attached images in Progressive Web Apps #}
+{% if S_VIEWTOPIC %}
+<script>
+	const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+		|| window.navigator.standalone === true;
+
+	if (isStandalone) {
+		document.querySelectorAll('a > img.postimage').forEach(img => {
+			const link = img.closest('a');
+			if (link) {
+				link.addEventListener('click', e => {
+					e.preventDefault();
+				});
+			}
+		});
+	}
+</script>
+{% endif %}
+
+{% if NOTIFICATIONS_WEBPUSH_ENABLE and S_WEBPUSH_POPUP_PROMPT and not S_WEBPUSH_POPUP_DISABLED %}
+	{% include '@phpbb_webpushnotifications/webpush_popup.html' %}
+{% endif %}
+
+{% if S_PWA_SHOW_BANNER %}
+	{% include '@phpbb_webpushnotifications/pwa_install_banner.html' %}
+{% endif %}

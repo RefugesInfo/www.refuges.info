@@ -1,0 +1,65 @@
+{
+    "name": "phpbb/webpushnotifications",
+    "type": "phpbb-extension",
+    "description": "An official phpBB extension that allows board users to receive browser-based push notifications.",
+    "homepage": "https://www.phpbb.com/customise/db/extension/webpushnotifications/",
+    "version": "1.2.0",
+    "license": "GPL-2.0-only",
+    "authors": [
+        {
+            "name": "Marc Alexander",
+            "homepage": "https://www.m-a-styles.de",
+            "role": "Extensions Team Consultant"
+        },
+        {
+            "name": "Ruslan Uzdenov",
+            "homepage": "https://www.phpbbguru.net",
+            "role": "Extensions Development Team"
+        },
+        {
+            "name": "Matt Friedman",
+            "homepage": "https://imattpro.github.io",
+            "role": "Extensions Development Team Lead"
+        },
+        {
+            "name": "Vinny",
+            "role": "Customisations Team"
+        }
+    ],
+    "require": {
+        "php": ">=7.3",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "composer/installers": "~1.0",
+        "minishlink/web-push": "^7.0",
+        "phpbb/phpbb": ">=3.3.12,<4.0.0@dev"
+    },
+    "require-dev": {
+        "phing/phing": "~2.4"
+    },
+    "suggest": {
+        "ext-gmp": "Optional but better for performance"
+    },
+    "config": {
+        "platform": {
+            "php": "7.3"
+        },
+        "allow-plugins": {
+            "composer/installers": true
+        }
+    },
+    "extra": {
+        "display-name": "phpBB Browser Push Notifications",
+        "soft-require": {
+            "phpbb/phpbb": ">=3.3.12,<4.0.0@dev"
+        },
+        "version-check": {
+            "host": "www.phpbb.com",
+            "directory": "/customise/db/extension/webpushnotifications",
+            "filename": "version_check",
+            "ssl": true
+        }
+    }
+}
