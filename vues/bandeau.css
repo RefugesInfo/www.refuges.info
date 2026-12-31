@@ -64,6 +64,21 @@
   margin: 3px;
 }
 
+/* Champ mot de passe du bandeau : bouton pour afficher / masquer la frappe */
+.menu-connexion .champ-mot-de-passe {
+  display: inline-flex;
+  align-items: center;
+}
+
+.menu-connexion .afficher-mot-de-passe {
+  margin: 3px 3px 3px 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-size: 1em;
+  line-height: 1;
+}
+
 /* Ligne de menus */
 /* :focus-within => le menu s'ouvre aussi quand on y arrive au clavier.
    Sans ça, les liens restaient dans l'ordre de tabulation mais en opacity:0,

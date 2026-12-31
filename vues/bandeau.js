@@ -168,3 +168,25 @@ function masqueBandeauInfo() {
     bloc.hidden = true;
   });
 })();
+
+// Afficher / masquer la frappe dans le champ mot de passe du bandeau
+(function () {
+  const champ = document.querySelector('.menu-connexion input[name="password"]'),
+    bouton = document.querySelector('.menu-connexion .afficher-mot-de-passe');
+
+  if (!champ || !bouton)
+    return;
+
+  bouton.addEventListener('click', () => {
+    const affiche = champ.type === 'password';
+
+    champ.type = affiche ? 'text' : 'password';
+    bouton.setAttribute('aria-pressed', affiche ? 'true' : 'false');
+    bouton.textContent = affiche ? '🙈' : '👁';
+    const titre = bouton.dataset[affiche ? 'titreMasquer' : 'titreAfficher'];
+
+    bouton.title = titre;
+    bouton.setAttribute('aria-label', titre);
+    champ.focus(); // garde le menu ouvert via :focus-within
+  });
+}());

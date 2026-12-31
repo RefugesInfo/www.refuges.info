@@ -138,8 +138,15 @@
               autocomplete="username">
           </li>
           <li>
-            <input type="password" name="password" size="15"
-              placeholder="<?=_("Mot de passe")?>" autocomplete="current-password">
+            <span class="champ-mot-de-passe">
+              <input type="password" name="password" size="15"
+                placeholder="<?=_("Mot de passe")?>" autocomplete="current-password">
+              <button type="button" class="afficher-mot-de-passe" aria-pressed="false"
+                title="<?=_("Afficher le mot de passe")?>"
+                aria-label="<?=_("Afficher le mot de passe")?>"
+                data-titre-afficher="<?=_("Afficher le mot de passe")?>"
+                data-titre-masquer="<?=_("Masquer le mot de passe")?>">👁</button>
+            </span>
           </li>
           <li>
             <input type="hidden" name="autologin" value="checked">
