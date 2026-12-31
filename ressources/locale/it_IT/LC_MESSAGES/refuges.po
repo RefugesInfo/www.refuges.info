@@ -137,6 +137,12 @@ msgstr "Nome utente"
 msgid "Mot de passe"
 msgstr "Password"
 
+msgid "Afficher le mot de passe"
+msgstr "Mostra la password"
+
+msgid "Masquer le mot de passe"
+msgstr "Nascondi la password"
+
 msgid "Utilisation des cookies"
 msgstr "Uso dei cookie"
 
