@@ -16,6 +16,11 @@
   border-bottom: solid 1px var(--couleur_fond_amplifiee);
 }
 
+/* Les ancres (#xxx) ne doivent pas passer sous le bandeau fixe : hauteur du bandeau (~34 px) + un peu d'air */
+html {
+  scroll-padding-top: 40px;
+}
+
 /* Styles modifiés par le forum */
 .menu-haut {
   line-height: normal;
